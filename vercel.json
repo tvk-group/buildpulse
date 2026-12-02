@@ -1,6 +1,0 @@
-{
-  "crons": [
-    {"path":"/api/cron/sovra-market-learning","schedule":"12,42 * * * *"}
-  ],
-  "framework":"nextjs"
-}

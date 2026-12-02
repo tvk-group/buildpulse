@@ -5,7 +5,7 @@ function fixtureInput(v:unknown){
  const f=(v&&typeof v==="object"?v:{}) as Record<string,unknown>;
  const focus=typeof f.focus==="string"?f.focus:"evaluation";
  const sources=Array.isArray(f.sources)?f.sources.filter((x):x is string=>typeof x==="string").slice(0,12):[];
- return {input:`Editorial focus: ${focus}\n\n${sources.map((u,i)=>`[${i+1}] Evaluation source\nSource: ${u}`).join("\n\n")}`,sources};
+ return {input:`Editorial focus: ${focus}\n\n${sources.map((u,i)=>[`[${i+1}] Evaluation source`,`Source: ${u}`].join("\n")).join("\n\n")}`,sources};
 }
 export async function runBuildPulseAiEvaluations(promptKey:string,runBy:string|null){
  const db=createAdminClient();if(!db)throw new Error("Supabase admin unavailable");
