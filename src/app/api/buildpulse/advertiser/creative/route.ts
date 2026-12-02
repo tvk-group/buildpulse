@@ -1,6 +1,7 @@
 import {createHash,randomUUID} from "node:crypto";
 import {NextResponse} from "next/server";
 import {createClient} from "@/lib/supabase/server";
+import {readFileshieldResult} from "@/lib/buildpulse/fileshield-response";
 
 const BUCKET="buildpulse-ad-creatives";
 const MIME=new Set(["image/png","image/jpeg","image/webp"]);
@@ -32,17 +33,14 @@ export async function POST(request:Request){
  let scanResponse:Response;
  try{
   scanResponse=await fetch(new URL("/internal/v1/scan",scanUrl),{
-   method:"POST",signal:AbortSignal.timeout(70000),
+   method:"POST",redirect:"error",signal:AbortSignal.timeout(70000),
    headers:{Authorization:`Bearer ${scannerToken}`,"Content-Type":"application/octet-stream","X-File-Name":file.type==="image/png"?"creative.png":file.type==="image/webp"?"creative.webp":"creative.jpg"},
    body:scanBody
   });
  }catch{return NextResponse.json({error:"Creative security scanning is unavailable"},{status:503})}
  if(!scanResponse.ok)return NextResponse.json({error:"Creative security scanning is unavailable"},{status:503});
- const responseType=(scanResponse.headers.get("content-type")||"").split(";")[0].trim().toLowerCase();
- const responseLength=Number(scanResponse.headers.get("content-length")||0);
- if(responseType!=="application/json"||!Number.isSafeInteger(responseLength)||responseLength<1||responseLength>4096)return NextResponse.json({error:"Creative security scanning returned an invalid result"},{status:503});
- let scanResult:{schema?:string;sha256?:string;size_bytes?:number;verdict?:string;engine?:string};
- try{const responseText=await scanResponse.text();if(responseText.length>4096)throw new Error("oversized result");scanResult=JSON.parse(responseText)}catch{return NextResponse.json({error:"Creative security scanning returned an invalid result"},{status:503})}
+ let scanResult:Record<string,unknown>;
+ try{scanResult=await readFileshieldResult(scanResponse)}catch{return NextResponse.json({error:"Creative security scanning returned an invalid result"},{status:503})}
  if(scanResult.schema!=="tvk.fileshield.api.v1"||typeof scanResult.engine!=="string"||!/^tvk-fileshield-v\d+\.\d+(?:\.\d+)?$/.test(scanResult.engine)||scanResult.sha256!==sha256||scanResult.size_bytes!==bytes.length)
   return NextResponse.json({error:"Creative security scanning returned an invalid result"},{status:503});
  if(scanResult.verdict!=="ALLOW")return NextResponse.json({error:"Creative did not pass security scanning"},{status:422});
