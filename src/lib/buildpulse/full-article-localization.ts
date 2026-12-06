@@ -1,3 +1,4 @@
+import {sourceVerifiedAfterCorrection} from "@/lib/buildpulse/correction-policy";
 import {literalNumbersPreserved,translationReviewPassed,automaticTranslationReleaseAllowed} from "@/lib/buildpulse/translation-release-policy";
 import {createAdminClient} from "@/lib/supabase/admin";
 import {runBuildPulseAi} from "@/lib/buildpulse/ai-gateway";
@@ -15,7 +16,7 @@ export async function publishedArticleInput(db:Db,storyId:string){
  ]);
  if(storyResult.error||articleResult.error)throw new Error("article_lookup_failed");
  const s=storyResult.data,a=articleResult.data;
- if(!s||s.verification_state!=="verified"||!s.verified_at||!s.verified_by||!s.canonical_source_url||!["active","corrected"].includes(s.publication_state)||!a||!isPublicArticle(a)||!releasedArticleMatchesSource(a,s))throw new Error("article_not_published");
+ if(!s||!sourceVerifiedAfterCorrection(s)||!s.verified_at||!s.verified_by||!s.canonical_source_url||!["active","corrected"].includes(s.publication_state)||!a||!isPublicArticle(a)||!releasedArticleMatchesSource(a,s))throw new Error("article_not_published");
  return {story:s,article:a,revision:articleRevision(a,s)};
 }
 export async function generateFullArticleTranslation(original:Awaited<ReturnType<typeof publishedArticleInput>>,target:string,autoEnabled:boolean,beforeRequest:()=>Promise<void>=async()=>{}){
