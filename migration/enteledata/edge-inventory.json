@@ -1,0 +1,207 @@
+{
+  "schemaVersion": 1,
+  "observedDate": "2026-12-06",
+  "source": "Supabase management inventory; metadata only",
+  "functions": [
+    {
+      "slug": "buildpulse-ad-admin",
+      "version": 4,
+      "status": "ACTIVE",
+      "verifyJwt": false,
+      "deployedBundleSha256": "2fbbe62ae0155505bbf4d3795ef4cb7508f817c610743b5fb407071387922fe6",
+      "sourcePath": "supabase/functions/buildpulse-ad-admin/index.ts",
+      "disposition": "existing_source_unverified",
+      "runtimeParityVerified": false
+    },
+    {
+      "slug": "buildpulse-ad-runtime",
+      "version": 5,
+      "status": "ACTIVE",
+      "verifyJwt": false,
+      "deployedBundleSha256": "23e92ce005d1d7e12f0ec9fda3bf21b461d499e63fb0f83d1f72c687289b9735",
+      "sourcePath": "supabase/functions/buildpulse-ad-runtime/index.ts",
+      "disposition": "existing_source_unverified",
+      "runtimeParityVerified": false
+    },
+    {
+      "slug": "buildpulse-agents-scheduled",
+      "version": 12,
+      "status": "ACTIVE",
+      "verifyJwt": false,
+      "deployedBundleSha256": "5efc43300994ae8f3d25761eee9a251b7e613e2d2a584081eb7cb1ce1e7918d1",
+      "sourcePath": "migration/enteledata/legacy-edge/buildpulse-agents-scheduled/index.ts.txt",
+      "disposition": "archived_for_review",
+      "runtimeParityVerified": false
+    },
+    {
+      "slug": "buildpulse-approved-editions",
+      "version": 4,
+      "status": "ACTIVE",
+      "verifyJwt": false,
+      "deployedBundleSha256": "01be3109bb73a969d32b1411d450e9c766ecd9b4ae4f4456f8623bb3c1bde633",
+      "sourcePath": "supabase/functions/buildpulse-approved-editions/index.ts",
+      "disposition": "existing_source_unverified",
+      "runtimeParityVerified": false
+    },
+    {
+      "slug": "buildpulse-bootstrap-tvk-advertiser",
+      "version": 3,
+      "status": "ACTIVE",
+      "verifyJwt": true,
+      "deployedBundleSha256": "593927f493f3135a2b963e7fd204c3a561622ebe547075f8625e60f4e37a69e2",
+      "sourcePath": "migration/enteledata/legacy-edge/buildpulse-bootstrap-tvk-advertiser/index.ts.txt",
+      "disposition": "retired_410",
+      "runtimeParityVerified": false
+    },
+    {
+      "slug": "buildpulse-content-runtime",
+      "version": 8,
+      "status": "ACTIVE",
+      "verifyJwt": false,
+      "deployedBundleSha256": "d3d1d4b1a395207b70a6c5233719945c32543a09ffdad239b9ab95168eaeb38b",
+      "sourcePath": "supabase/functions/buildpulse-content-runtime/index.ts",
+      "disposition": "existing_source_unverified",
+      "runtimeParityVerified": false
+    },
+    {
+      "slug": "buildpulse-edition-admin",
+      "version": 4,
+      "status": "ACTIVE",
+      "verifyJwt": false,
+      "deployedBundleSha256": "acd9a8324441dbc56b0b54848ef8954fb05a7ca10e5f63c36babfb2765e1e306",
+      "sourcePath": "supabase/functions/buildpulse-edition-admin/index.ts",
+      "disposition": "existing_source_unverified",
+      "runtimeParityVerified": false
+    },
+    {
+      "slug": "buildpulse-editions-scheduled",
+      "version": 6,
+      "status": "ACTIVE",
+      "verifyJwt": false,
+      "deployedBundleSha256": "4b5249e6cd4925af27402f380b0b8705e0482b3c8eb488c87d67525a89957a68",
+      "sourcePath": "supabase/functions/buildpulse-editions-scheduled/index.ts",
+      "disposition": "existing_source_unverified",
+      "runtimeParityVerified": false
+    },
+    {
+      "slug": "buildpulse-editorial-admin",
+      "version": 3,
+      "status": "ACTIVE",
+      "verifyJwt": true,
+      "deployedBundleSha256": "3ef9163d9c180f791d798f4808eb0495c7cb5d277663f2924433552696fc5dc9",
+      "sourcePath": "supabase/functions/buildpulse-editorial-admin/index.ts",
+      "disposition": "existing_source_unverified",
+      "runtimeParityVerified": false
+    },
+    {
+      "slug": "buildpulse-ingest-scheduled",
+      "version": 5,
+      "status": "ACTIVE",
+      "verifyJwt": false,
+      "deployedBundleSha256": "937beb7b5706e312260beb4f123f2dc83f4daea80b13957782f6da3d9ea2a8b3",
+      "sourcePath": "supabase/functions/buildpulse-ingest-scheduled/index.ts",
+      "disposition": "existing_source_unverified",
+      "runtimeParityVerified": false
+    },
+    {
+      "slug": "buildpulse-localize-scheduled",
+      "version": 6,
+      "status": "ACTIVE",
+      "verifyJwt": false,
+      "deployedBundleSha256": "e4a3951e4c0494c92ef9fcbab548f569aeb38c3e8b6bbc6e0c1ac1d884ed2f15",
+      "sourcePath": "supabase/functions/buildpulse-localize-scheduled/index.ts",
+      "disposition": "existing_source_unverified",
+      "runtimeParityVerified": false
+    },
+    {
+      "slug": "buildpulse-outbound",
+      "version": 3,
+      "status": "ACTIVE",
+      "verifyJwt": false,
+      "deployedBundleSha256": "4c0b346cab09ce4e5ba6abe0262c1c7e7efd85c21b50d3aff01f7ff10bda35e8",
+      "sourcePath": "supabase/functions/buildpulse-outbound/index.ts",
+      "disposition": "existing_source_unverified",
+      "runtimeParityVerified": false
+    },
+    {
+      "slug": "buildpulse-partnership-mail",
+      "version": 3,
+      "status": "ACTIVE",
+      "verifyJwt": false,
+      "deployedBundleSha256": "3392ff5d3de9764851387d32d5f48206739b4a2a6ccbe4780407835cf334a174",
+      "sourcePath": "migration/enteledata/legacy-edge/buildpulse-partnership-mail/index.ts.txt",
+      "disposition": "archived_for_review",
+      "runtimeParityVerified": false
+    },
+    {
+      "slug": "buildpulse-payment",
+      "version": 22,
+      "status": "ACTIVE",
+      "verifyJwt": false,
+      "deployedBundleSha256": "009924efbae90e14179a5b2d8bdd18999e8350827b643f88f3ff795f0daaaccd",
+      "sourcePath": "supabase/functions/buildpulse-payment/index.ts",
+      "disposition": "existing_source_unverified",
+      "runtimeParityVerified": false
+    },
+    {
+      "slug": "buildpulse-status-runtime",
+      "version": 8,
+      "status": "ACTIVE",
+      "verifyJwt": false,
+      "deployedBundleSha256": "edb1e3b893734e052dc9c406afa8893380b9735aa921b6f665467b0aa1e62732",
+      "sourcePath": "supabase/functions/buildpulse-status-runtime/index.ts",
+      "disposition": "existing_source_unverified",
+      "runtimeParityVerified": false
+    },
+    {
+      "slug": "buildpulse-story-enrichment",
+      "version": 3,
+      "status": "ACTIVE",
+      "verifyJwt": false,
+      "deployedBundleSha256": "1c5795c5c07cd3f6c6ccfd598214476339386dc27d6fd8e257bf727f672f9495",
+      "sourcePath": "supabase/functions/buildpulse-story-enrichment/index.ts",
+      "disposition": "existing_source_unverified",
+      "runtimeParityVerified": false
+    },
+    {
+      "slug": "buildpulse-stripe-webhook",
+      "version": 18,
+      "status": "ACTIVE",
+      "verifyJwt": false,
+      "deployedBundleSha256": "9d5c830bf954176af25ad716911a19283cd504fd40b7ebbb276ce4955d71edbb",
+      "sourcePath": "supabase/functions/buildpulse-stripe-webhook/index.ts",
+      "disposition": "existing_source_unverified",
+      "runtimeParityVerified": false
+    },
+    {
+      "slug": "buildpulse-subscriber-runtime",
+      "version": 5,
+      "status": "ACTIVE",
+      "verifyJwt": false,
+      "deployedBundleSha256": "ca1aa61a98e52e5b462a94b1780cd4442024574dfaf3517e6f1b349296c27df2",
+      "sourcePath": "supabase/functions/buildpulse-subscriber-runtime/index.ts",
+      "disposition": "existing_source_unverified",
+      "runtimeParityVerified": false
+    },
+    {
+      "slug": "buildpulse-technology-scheduled",
+      "version": 12,
+      "status": "ACTIVE",
+      "verifyJwt": false,
+      "deployedBundleSha256": "a0f5dce3c5cef1d670603673d324a1bfc69636079325ede948d7daebf6e23ef5",
+      "sourcePath": "supabase/functions/buildpulse-technology-scheduled/index.ts",
+      "disposition": "existing_source_unverified",
+      "runtimeParityVerified": false
+    },
+    {
+      "slug": "buildpulse-tvk-creative-upload",
+      "version": 3,
+      "status": "ACTIVE",
+      "verifyJwt": true,
+      "deployedBundleSha256": "a246f9d041e1546d8b672e273beb2c4c2b9b0c17cd4c0230137511dcc643fe14",
+      "sourcePath": "migration/enteledata/legacy-edge/buildpulse-tvk-creative-upload/index.ts.txt",
+      "disposition": "retired_410",
+      "runtimeParityVerified": false
+    }
+  ]
+}
