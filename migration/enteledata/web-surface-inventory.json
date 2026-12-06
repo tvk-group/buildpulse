@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "sourceRevision": "0f0e07e58b567ed39b66e28b586ec072db23fa10",
+  "sourceRevision": "d66cce76a25729531f68c48a810d83954a136ba8",
   "scope": "Source inventory, not runtime verification",
   "pages": [
     {
@@ -672,6 +672,10 @@
     {
       "route": "/api/workforce/ai/evaluations/run",
       "path": "src/app/api/workforce/ai/evaluations/run/route.ts"
+    },
+    {
+      "route": "/api/workforce/ai/reservations",
+      "path": "src/app/api/workforce/ai/reservations/route.ts"
     },
     {
       "route": "/api/workforce/articles/queue",
