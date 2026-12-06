@@ -7,6 +7,7 @@ export const dynamic="force-dynamic";
 function reply(body:unknown,status=200){return NextResponse.json(body,{status,headers:{"Cache-Control":"no-store"}})}
 export async function GET(req:NextRequest){
  const secret=process.env.CRON_SECRET?.trim();if(!secret||req.headers.get("authorization")!==`Bearer ${secret}`)return reply({ok:false,error:"unauthorized"},401);
+ if(process.env.BUILDPULSE_VERSIONED_TRANSLATION_QUEUE==="1")return reply({ok:false,error:"use_versioned_translation_queue"},409);
  const db=createAdminClient();if(!db)return reply({ok:false,error:"database_unavailable"},503);
  const requested=req.nextUrl.searchParams.get("locale");const target=requested===null?null:articleLocale(requested);
  if(requested!==null&&!target)return reply({ok:false,error:"invalid_locale"},400);
