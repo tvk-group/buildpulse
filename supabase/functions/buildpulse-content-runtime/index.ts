@@ -47,14 +47,14 @@ Deno.serve(async(req:Request)=>{
     if(error)throw error;
     const sourceIds=[...new Set((data??[]).map((x:any)=>x.source_id).filter(Boolean))];
     const {data:sources,error:sourceError}=sourceIds.length
-      ?await admin.from("buildpulse_sources").select("id,name").in("id",sourceIds)
+      ?await admin.from("buildpulse_sources").select("id,name,source_language").in("id",sourceIds)
       :{data:[],error:null};
-    if(sourceError)throw sourceError;const storyIds=(data??[]).map((x:any)=>x.id);let localizationMap=new Map();if(locale&&storyIds.length){const {data:locs,error:locError}=await admin.from("buildpulse_story_localizations").select("story_id,title,summary,locale,translation_state").in("story_id",storyIds).eq("locale",locale).in("translation_state",["review","published"]);if(locError)throw locError;localizationMap=new Map((locs??[]).map((x:any)=>[x.story_id,x]))}
-    const sourceMap=new Map((sources??[]).map((x:any)=>[x.id,x.name]));
+    if(sourceError)throw sourceError;const storyIds=(data??[]).map((x:any)=>x.id);let localizationMap=new Map();if(locale&&storyIds.length){const {data:locs,error:locError}=await admin.from("buildpulse_story_localizations").select("story_id,title,summary,locale,translation_state,provenance").in("story_id",storyIds).eq("locale",locale).eq("translation_state","approved");if(locError)throw locError;localizationMap=new Map((locs??[]).filter((loc:any)=>{const story=(data??[]).find((s:any)=>s.id===loc.story_id);return story&&loc.provenance?.verified_at===story.verified_at&&(!story.corrected_at||loc.provenance?.corrected_at===story.corrected_at)}).map((x:any)=>[x.story_id,x]))}
+    const sourceMap=new Map((sources??[]).map((x:any)=>[x.id,x]));
     return reply({ok:true,stories:(data??[]).map((x:any)=>({
       id:x.id,title:localizationMap.get(x.id)?.title??x.title,summary:localizationMap.get(x.id)?.summary??x.summary,requestedLocale:locale||null,localized:Boolean(localizationMap.get(x.id)),localizationState:localizationMap.get(x.id)?.translation_state??null,canonicalSourceUrl:x.canonical_source_url,imageUrl:x.image_url,
       publishedAt:x.published_at,category:x.category,editorialScore:x.editorial_score,
-      verifiedAt:x.verified_at,sourceName:sourceMap.get(x.source_id)??"Source",publicationState:x.publication_state,correctionNote:x.correction_note,correctedAt:x.corrected_at
+      verifiedAt:x.verified_at,sourceName:sourceMap.get(x.source_id)?.name??"Source",sourceLanguage:sourceMap.get(x.source_id)?.source_language??null,publicationState:x.publication_state,correctionNote:x.correction_note,correctedAt:x.corrected_at
     }))});
   }
 

@@ -1,0 +1,773 @@
+{
+  "schemaVersion": 1,
+  "sourceRevision": "3d159b91ebb0a29a35730441a31dbb6e1101f39e",
+  "scope": "Source inventory, not runtime verification",
+  "pages": [
+    {
+      "route": "/",
+      "path": "src/app/page.tsx"
+    },
+    {
+      "route": "/about",
+      "path": "src/app/about/page.tsx"
+    },
+    {
+      "route": "/account",
+      "path": "src/app/account/page.tsx"
+    },
+    {
+      "route": "/account/intelligence",
+      "path": "src/app/account/intelligence/page.tsx"
+    },
+    {
+      "route": "/account/social",
+      "path": "src/app/account/social/page.tsx"
+    },
+    {
+      "route": "/admin/advertising",
+      "path": "src/app/admin/advertising/page.tsx"
+    },
+    {
+      "route": "/admin/contributors",
+      "path": "src/app/admin/contributors/page.tsx"
+    },
+    {
+      "route": "/admin/editions",
+      "path": "src/app/admin/editions/page.tsx"
+    },
+    {
+      "route": "/admin/editorial-cases",
+      "path": "src/app/admin/editorial-cases/page.tsx"
+    },
+    {
+      "route": "/admin/stories",
+      "path": "src/app/admin/stories/page.tsx"
+    },
+    {
+      "route": "/admin/technology",
+      "path": "src/app/admin/technology/page.tsx"
+    },
+    {
+      "route": "/advertise",
+      "path": "src/app/advertise/page.tsx"
+    },
+    {
+      "route": "/advertiser",
+      "path": "src/app/advertiser/page.tsx"
+    },
+    {
+      "route": "/advertiser/invoices/[invoiceNumber]",
+      "path": "src/app/advertiser/invoices/[invoiceNumber]/page.tsx"
+    },
+    {
+      "route": "/ai-editorial-system",
+      "path": "src/app/ai-editorial-system/page.tsx"
+    },
+    {
+      "route": "/archive",
+      "path": "src/app/archive/page.tsx"
+    },
+    {
+      "route": "/archive/[slug]",
+      "path": "src/app/archive/[slug]/page.tsx"
+    },
+    {
+      "route": "/arts",
+      "path": "src/app/arts/page.tsx"
+    },
+    {
+      "route": "/arts/contribute",
+      "path": "src/app/arts/contribute/page.tsx"
+    },
+    {
+      "route": "/arts/design",
+      "path": "src/app/arts/design/page.tsx"
+    },
+    {
+      "route": "/arts/museums",
+      "path": "src/app/arts/museums/page.tsx"
+    },
+    {
+      "route": "/arts/music",
+      "path": "src/app/arts/music/page.tsx"
+    },
+    {
+      "route": "/arts/showcase",
+      "path": "src/app/arts/showcase/page.tsx"
+    },
+    {
+      "route": "/arts/visual",
+      "path": "src/app/arts/visual/page.tsx"
+    },
+    {
+      "route": "/auth",
+      "path": "src/app/auth/page.tsx"
+    },
+    {
+      "route": "/auth/mfa",
+      "path": "src/app/auth/mfa/page.tsx"
+    },
+    {
+      "route": "/blog",
+      "path": "src/app/blog/page.tsx"
+    },
+    {
+      "route": "/blog/articles/[slug]",
+      "path": "src/app/blog/articles/[slug]/page.tsx"
+    },
+    {
+      "route": "/blog/authors/[id]",
+      "path": "src/app/blog/authors/[id]/page.tsx"
+    },
+    {
+      "route": "/build-with-ai",
+      "path": "src/app/build-with-ai/page.tsx"
+    },
+    {
+      "route": "/connections",
+      "path": "src/app/connections/page.tsx"
+    },
+    {
+      "route": "/contribute",
+      "path": "src/app/contribute/page.tsx"
+    },
+    {
+      "route": "/contributor-terms",
+      "path": "src/app/contributor-terms/page.tsx"
+    },
+    {
+      "route": "/contributors/[id]",
+      "path": "src/app/contributors/[id]/page.tsx"
+    },
+    {
+      "route": "/cookies",
+      "path": "src/app/cookies/page.tsx"
+    },
+    {
+      "route": "/corrections",
+      "path": "src/app/corrections/page.tsx"
+    },
+    {
+      "route": "/disclosure",
+      "path": "src/app/disclosure/page.tsx"
+    },
+    {
+      "route": "/local",
+      "path": "src/app/local/page.tsx"
+    },
+    {
+      "route": "/machine-voices",
+      "path": "src/app/machine-voices/page.tsx"
+    },
+    {
+      "route": "/machine-voices/[id]",
+      "path": "src/app/machine-voices/[id]/page.tsx"
+    },
+    {
+      "route": "/machine-voices/submit",
+      "path": "src/app/machine-voices/submit/page.tsx"
+    },
+    {
+      "route": "/marketplace",
+      "path": "src/app/marketplace/page.tsx"
+    },
+    {
+      "route": "/marketplace/safety",
+      "path": "src/app/marketplace/safety/page.tsx"
+    },
+    {
+      "route": "/marketplace/sell",
+      "path": "src/app/marketplace/sell/page.tsx"
+    },
+    {
+      "route": "/markets",
+      "path": "src/app/markets/page.tsx"
+    },
+    {
+      "route": "/markets/crypto",
+      "path": "src/app/markets/crypto/page.tsx"
+    },
+    {
+      "route": "/markets/exchanges",
+      "path": "src/app/markets/exchanges/page.tsx"
+    },
+    {
+      "route": "/markets/indices-metals",
+      "path": "src/app/markets/indices-metals/page.tsx"
+    },
+    {
+      "route": "/markets/macro",
+      "path": "src/app/markets/macro/page.tsx"
+    },
+    {
+      "route": "/markets/methodology",
+      "path": "src/app/markets/methodology/page.tsx"
+    },
+    {
+      "route": "/methodology",
+      "path": "src/app/methodology/page.tsx"
+    },
+    {
+      "route": "/news/ai",
+      "path": "src/app/news/ai/page.tsx"
+    },
+    {
+      "route": "/news/blockchain",
+      "path": "src/app/news/blockchain/page.tsx"
+    },
+    {
+      "route": "/news/culture",
+      "path": "src/app/news/culture/page.tsx"
+    },
+    {
+      "route": "/news/developer-infrastructure",
+      "path": "src/app/news/developer-infrastructure/page.tsx"
+    },
+    {
+      "route": "/news/economy",
+      "path": "src/app/news/economy/page.tsx"
+    },
+    {
+      "route": "/news/health",
+      "path": "src/app/news/health/page.tsx"
+    },
+    {
+      "route": "/news/life",
+      "path": "src/app/news/life/page.tsx"
+    },
+    {
+      "route": "/news/politics",
+      "path": "src/app/news/politics/page.tsx"
+    },
+    {
+      "route": "/news/science",
+      "path": "src/app/news/science/page.tsx"
+    },
+    {
+      "route": "/news/security",
+      "path": "src/app/news/security/page.tsx"
+    },
+    {
+      "route": "/open-forum",
+      "path": "src/app/open-forum/page.tsx"
+    },
+    {
+      "route": "/opinion",
+      "path": "src/app/opinion/page.tsx"
+    },
+    {
+      "route": "/people",
+      "path": "src/app/people/page.tsx"
+    },
+    {
+      "route": "/preferences",
+      "path": "src/app/preferences/page.tsx"
+    },
+    {
+      "route": "/privacy",
+      "path": "src/app/privacy/page.tsx"
+    },
+    {
+      "route": "/review/[id]",
+      "path": "src/app/review/[id]/page.tsx"
+    },
+    {
+      "route": "/review/[id]/approve",
+      "path": "src/app/review/[id]/approve/page.tsx"
+    },
+    {
+      "route": "/social",
+      "path": "src/app/social/page.tsx"
+    },
+    {
+      "route": "/sports",
+      "path": "src/app/sports/page.tsx"
+    },
+    {
+      "route": "/status",
+      "path": "src/app/status/page.tsx"
+    },
+    {
+      "route": "/story/[id]",
+      "path": "src/app/story/[id]/page.tsx"
+    },
+    {
+      "route": "/subscriptions",
+      "path": "src/app/subscriptions/page.tsx"
+    },
+    {
+      "route": "/subscriptions/success",
+      "path": "src/app/subscriptions/success/page.tsx"
+    },
+    {
+      "route": "/technology",
+      "path": "src/app/technology/page.tsx"
+    },
+    {
+      "route": "/technology/[slug]",
+      "path": "src/app/technology/[slug]/page.tsx"
+    },
+    {
+      "route": "/terms",
+      "path": "src/app/terms/page.tsx"
+    },
+    {
+      "route": "/workforce",
+      "path": "src/app/workforce/page.tsx"
+    },
+    {
+      "route": "/workforce/accept",
+      "path": "src/app/workforce/accept/page.tsx"
+    },
+    {
+      "route": "/workforce/access",
+      "path": "src/app/workforce/access/page.tsx"
+    },
+    {
+      "route": "/workforce/affiliate-fraud",
+      "path": "src/app/workforce/affiliate-fraud/page.tsx"
+    },
+    {
+      "route": "/workforce/agent-review",
+      "path": "src/app/workforce/agent-review/page.tsx"
+    },
+    {
+      "route": "/workforce/control",
+      "path": "src/app/workforce/control/page.tsx"
+    },
+    {
+      "route": "/workforce/finance",
+      "path": "src/app/workforce/finance/page.tsx"
+    },
+    {
+      "route": "/workforce/publication",
+      "path": "src/app/workforce/publication/page.tsx"
+    },
+    {
+      "route": "/workforce/security",
+      "path": "src/app/workforce/security/page.tsx"
+    },
+    {
+      "route": "/world",
+      "path": "src/app/world/page.tsx"
+    }
+  ],
+  "handlers": [
+    {
+      "route": "/api/account/affiliate",
+      "path": "src/app/api/account/affiliate/route.ts"
+    },
+    {
+      "route": "/api/account/affiliate-attribution",
+      "path": "src/app/api/account/affiliate-attribution/route.ts"
+    },
+    {
+      "route": "/api/account/deletion",
+      "path": "src/app/api/account/deletion/route.ts"
+    },
+    {
+      "route": "/api/account/export",
+      "path": "src/app/api/account/export/route.ts"
+    },
+    {
+      "route": "/api/account/intelligence/preferences",
+      "path": "src/app/api/account/intelligence/preferences/route.ts"
+    },
+    {
+      "route": "/api/account/notification-preferences",
+      "path": "src/app/api/account/notification-preferences/route.ts"
+    },
+    {
+      "route": "/api/account/notifications",
+      "path": "src/app/api/account/notifications/route.ts"
+    },
+    {
+      "route": "/api/account/push-subscription",
+      "path": "src/app/api/account/push-subscription/route.ts"
+    },
+    {
+      "route": "/api/admin/buildpulse/advertising/creative/[creativeId]",
+      "path": "src/app/api/admin/buildpulse/advertising/creative/[creativeId]/route.ts"
+    },
+    {
+      "route": "/api/admin/buildpulse/editions",
+      "path": "src/app/api/admin/buildpulse/editions/route.ts"
+    },
+    {
+      "route": "/api/admin/buildpulse/review",
+      "path": "src/app/api/admin/buildpulse/review/route.ts"
+    },
+    {
+      "route": "/api/admin/buildpulse/technology",
+      "path": "src/app/api/admin/buildpulse/technology/route.ts"
+    },
+    {
+      "route": "/api/ai/chat",
+      "path": "src/app/api/ai/chat/route.ts"
+    },
+    {
+      "route": "/api/arts/submissions",
+      "path": "src/app/api/arts/submissions/route.ts"
+    },
+    {
+      "route": "/api/blog/editorial-health",
+      "path": "src/app/api/blog/editorial-health/route.ts"
+    },
+    {
+      "route": "/api/buildpulse/ads/click",
+      "path": "src/app/api/buildpulse/ads/click/route.ts"
+    },
+    {
+      "route": "/api/buildpulse/ads/creative/[orderId]",
+      "path": "src/app/api/buildpulse/ads/creative/[orderId]/route.ts"
+    },
+    {
+      "route": "/api/buildpulse/ads/impression",
+      "path": "src/app/api/buildpulse/ads/impression/route.ts"
+    },
+    {
+      "route": "/api/buildpulse/advertiser/checkout",
+      "path": "src/app/api/buildpulse/advertiser/checkout/route.ts"
+    },
+    {
+      "route": "/api/buildpulse/advertiser/creative",
+      "path": "src/app/api/buildpulse/advertiser/creative/route.ts"
+    },
+    {
+      "route": "/api/buildpulse/advertiser/orders",
+      "path": "src/app/api/buildpulse/advertiser/orders/route.ts"
+    },
+    {
+      "route": "/api/buildpulse/advertiser/profile",
+      "path": "src/app/api/buildpulse/advertiser/profile/route.ts"
+    },
+    {
+      "route": "/api/buildpulse/advertiser/report",
+      "path": "src/app/api/buildpulse/advertiser/report/route.ts"
+    },
+    {
+      "route": "/api/buildpulse/archive/[slug]/pdf",
+      "path": "src/app/api/buildpulse/archive/[slug]/pdf/route.ts"
+    },
+    {
+      "route": "/api/buildpulse/context",
+      "path": "src/app/api/buildpulse/context/route.ts"
+    },
+    {
+      "route": "/api/buildpulse/events",
+      "path": "src/app/api/buildpulse/events/route.ts"
+    },
+    {
+      "route": "/api/buildpulse/founder-review/approve",
+      "path": "src/app/api/buildpulse/founder-review/approve/route.ts"
+    },
+    {
+      "route": "/api/buildpulse/founder-review/changes",
+      "path": "src/app/api/buildpulse/founder-review/changes/route.ts"
+    },
+    {
+      "route": "/api/buildpulse/local",
+      "path": "src/app/api/buildpulse/local/route.ts"
+    },
+    {
+      "route": "/api/buildpulse/macro",
+      "path": "src/app/api/buildpulse/macro/route.ts"
+    },
+    {
+      "route": "/api/buildpulse/markets",
+      "path": "src/app/api/buildpulse/markets/route.ts"
+    },
+    {
+      "route": "/api/buildpulse/preferences",
+      "path": "src/app/api/buildpulse/preferences/route.ts"
+    },
+    {
+      "route": "/api/buildpulse/preferences-secure",
+      "path": "src/app/api/buildpulse/preferences-secure/route.ts"
+    },
+    {
+      "route": "/api/buildpulse/preferences/resolve",
+      "path": "src/app/api/buildpulse/preferences/resolve/route.ts"
+    },
+    {
+      "route": "/api/buildpulse/readiness",
+      "path": "src/app/api/buildpulse/readiness/route.ts"
+    },
+    {
+      "route": "/api/buildpulse/subscribe",
+      "path": "src/app/api/buildpulse/subscribe/route.ts"
+    },
+    {
+      "route": "/api/buildpulse/unsubscribe",
+      "path": "src/app/api/buildpulse/unsubscribe/route.ts"
+    },
+    {
+      "route": "/api/buildpulse/webhooks/brevo",
+      "path": "src/app/api/buildpulse/webhooks/brevo/route.ts"
+    },
+    {
+      "route": "/api/connections/chat",
+      "path": "src/app/api/connections/chat/route.ts"
+    },
+    {
+      "route": "/api/connections/discover",
+      "path": "src/app/api/connections/discover/route.ts"
+    },
+    {
+      "route": "/api/connections/profile",
+      "path": "src/app/api/connections/profile/route.ts"
+    },
+    {
+      "route": "/api/connections/safety",
+      "path": "src/app/api/connections/safety/route.ts"
+    },
+    {
+      "route": "/api/contributor/checkout",
+      "path": "src/app/api/contributor/checkout/route.ts"
+    },
+    {
+      "route": "/api/contributor/submissions",
+      "path": "src/app/api/contributor/submissions/route.ts"
+    },
+    {
+      "route": "/api/cron/ai-evaluations",
+      "path": "src/app/api/cron/ai-evaluations/route.ts"
+    },
+    {
+      "route": "/api/cron/blog-editorial-plan",
+      "path": "src/app/api/cron/blog-editorial-plan/route.ts"
+    },
+    {
+      "route": "/api/cron/buildpulse-agents",
+      "path": "src/app/api/cron/buildpulse-agents/route.ts"
+    },
+    {
+      "route": "/api/cron/buildpulse-approved-editions",
+      "path": "src/app/api/cron/buildpulse-approved-editions/route.ts"
+    },
+    {
+      "route": "/api/cron/buildpulse-editions",
+      "path": "src/app/api/cron/buildpulse-editions/route.ts"
+    },
+    {
+      "route": "/api/cron/buildpulse-full-localize",
+      "path": "src/app/api/cron/buildpulse-full-localize/route.ts"
+    },
+    {
+      "route": "/api/cron/buildpulse-ingest",
+      "path": "src/app/api/cron/buildpulse-ingest/route.ts"
+    },
+    {
+      "route": "/api/cron/buildpulse-localize",
+      "path": "src/app/api/cron/buildpulse-localize/route.ts"
+    },
+    {
+      "route": "/api/cron/buildpulse-reporting",
+      "path": "src/app/api/cron/buildpulse-reporting/route.ts"
+    },
+    {
+      "route": "/api/cron/buildpulse-reporting-queue",
+      "path": "src/app/api/cron/buildpulse-reporting-queue/route.ts"
+    },
+    {
+      "route": "/api/cron/buildpulse-translation-queue",
+      "path": "src/app/api/cron/buildpulse-translation-queue/route.ts"
+    },
+    {
+      "route": "/api/cron/legacy-editorial",
+      "path": "src/app/api/cron/legacy-editorial/route.ts"
+    },
+    {
+      "route": "/api/cron/sovra-market-learning",
+      "path": "src/app/api/cron/sovra-market-learning/route.ts"
+    },
+    {
+      "route": "/api/cron/technology-editorial",
+      "path": "src/app/api/cron/technology-editorial/route.ts"
+    },
+    {
+      "route": "/api/editorial/cases",
+      "path": "src/app/api/editorial/cases/route.ts"
+    },
+    {
+      "route": "/api/health/live",
+      "path": "src/app/api/health/live/route.ts"
+    },
+    {
+      "route": "/api/health/ready",
+      "path": "src/app/api/health/ready/route.ts"
+    },
+    {
+      "route": "/api/machine-voices/submissions",
+      "path": "src/app/api/machine-voices/submissions/route.ts"
+    },
+    {
+      "route": "/api/marketplace/inquiries",
+      "path": "src/app/api/marketplace/inquiries/route.ts"
+    },
+    {
+      "route": "/api/marketplace/listings",
+      "path": "src/app/api/marketplace/listings/route.ts"
+    },
+    {
+      "route": "/api/marketplace/reports",
+      "path": "src/app/api/marketplace/reports/route.ts"
+    },
+    {
+      "route": "/api/social/appeals",
+      "path": "src/app/api/social/appeals/route.ts"
+    },
+    {
+      "route": "/api/social/conversations",
+      "path": "src/app/api/social/conversations/route.ts"
+    },
+    {
+      "route": "/api/social/conversations/members",
+      "path": "src/app/api/social/conversations/members/route.ts"
+    },
+    {
+      "route": "/api/social/feed",
+      "path": "src/app/api/social/feed/route.ts"
+    },
+    {
+      "route": "/api/social/interactions",
+      "path": "src/app/api/social/interactions/route.ts"
+    },
+    {
+      "route": "/api/social/messages",
+      "path": "src/app/api/social/messages/route.ts"
+    },
+    {
+      "route": "/api/social/posts",
+      "path": "src/app/api/social/posts/route.ts"
+    },
+    {
+      "route": "/api/social/profile",
+      "path": "src/app/api/social/profile/route.ts"
+    },
+    {
+      "route": "/api/social/safety",
+      "path": "src/app/api/social/safety/route.ts"
+    },
+    {
+      "route": "/api/workforce/access",
+      "path": "src/app/api/workforce/access/route.ts"
+    },
+    {
+      "route": "/api/workforce/access/accept",
+      "path": "src/app/api/workforce/access/accept/route.ts"
+    },
+    {
+      "route": "/api/workforce/access/review",
+      "path": "src/app/api/workforce/access/review/route.ts"
+    },
+    {
+      "route": "/api/workforce/affiliate-fraud",
+      "path": "src/app/api/workforce/affiliate-fraud/route.ts"
+    },
+    {
+      "route": "/api/workforce/affiliates",
+      "path": "src/app/api/workforce/affiliates/route.ts"
+    },
+    {
+      "route": "/api/workforce/agents/approvals",
+      "path": "src/app/api/workforce/agents/approvals/route.ts"
+    },
+    {
+      "route": "/api/workforce/agents/run",
+      "path": "src/app/api/workforce/agents/run/route.ts"
+    },
+    {
+      "route": "/api/workforce/ai/evaluations/run",
+      "path": "src/app/api/workforce/ai/evaluations/run/route.ts"
+    },
+    {
+      "route": "/api/workforce/ai/reservations",
+      "path": "src/app/api/workforce/ai/reservations/route.ts"
+    },
+    {
+      "route": "/api/workforce/articles/queue",
+      "path": "src/app/api/workforce/articles/queue/route.ts"
+    },
+    {
+      "route": "/api/workforce/articles/release",
+      "path": "src/app/api/workforce/articles/release/route.ts"
+    },
+    {
+      "route": "/api/workforce/connections/reports",
+      "path": "src/app/api/workforce/connections/reports/route.ts"
+    },
+    {
+      "route": "/api/workforce/editorial/cases",
+      "path": "src/app/api/workforce/editorial/cases/route.ts"
+    },
+    {
+      "route": "/api/workforce/finance/export",
+      "path": "src/app/api/workforce/finance/export/route.ts"
+    },
+    {
+      "route": "/api/workforce/incidents",
+      "path": "src/app/api/workforce/incidents/route.ts"
+    },
+    {
+      "route": "/api/workforce/localization/draft",
+      "path": "src/app/api/workforce/localization/draft/route.ts"
+    },
+    {
+      "route": "/api/workforce/localization/review",
+      "path": "src/app/api/workforce/localization/review/route.ts"
+    },
+    {
+      "route": "/api/workforce/localization/versions",
+      "path": "src/app/api/workforce/localization/versions/route.ts"
+    },
+    {
+      "route": "/api/workforce/marketplace/review",
+      "path": "src/app/api/workforce/marketplace/review/route.ts"
+    },
+    {
+      "route": "/api/workforce/security",
+      "path": "src/app/api/workforce/security/route.ts"
+    },
+    {
+      "route": "/api/workforce/social/appeals",
+      "path": "src/app/api/workforce/social/appeals/route.ts"
+    },
+    {
+      "route": "/api/workforce/social/moderation",
+      "path": "src/app/api/workforce/social/moderation/route.ts"
+    },
+    {
+      "route": "/auth/callback",
+      "path": "src/app/auth/callback/route.ts"
+    },
+    {
+      "route": "/feed.xml",
+      "path": "src/app/feed.xml/route.ts"
+    },
+    {
+      "route": "/go/source/[storyId]",
+      "path": "src/app/go/source/[storyId]/route.ts"
+    },
+    {
+      "route": "/news-sitemap.xml",
+      "path": "src/app/news-sitemap.xml/route.ts"
+    },
+    {
+      "route": "/r/[code]",
+      "path": "src/app/r/[code]/route.ts"
+    },
+    {
+      "route": "/robots.txt",
+      "path": "src/app/robots.txt/route.ts"
+    },
+    {
+      "route": "/rss.xml",
+      "path": "src/app/rss.xml/route.ts"
+    },
+    {
+      "route": "/sitemap.xml",
+      "path": "src/app/sitemap.xml/route.ts"
+    }
+  ]
+}

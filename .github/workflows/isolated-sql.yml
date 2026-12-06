@@ -1,0 +1,82 @@
+name: BuildPulse isolated SQL qualification
+
+on:
+  push:
+    branches: [work/aws-migration-full-edition]
+    paths:
+      - 'migration/enteledata/candidates/**'
+      - 'migration/enteledata/tests/**'
+      - '.github/workflows/isolated-sql.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: buildpulse-isolated-sql-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  sql-fixtures:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: fixture_admin
+          POSTGRES_PASSWORD: isolated_fixture_only
+          POSTGRES_DB: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U fixture_admin"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 12
+    env:
+      PGHOST: 127.0.0.1
+      PGPORT: '5432'
+      PGUSER: fixture_admin
+      PGPASSWORD: isolated_fixture_only
+      PGCONNECT_TIMEOUT: '5'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # existing TVK pinned checkout
+        with:
+          persist-credentials: false
+      - name: Prepare isolated fixture roles and databases
+        shell: bash
+        run: |
+          set -euo pipefail
+          command -v psql
+          psql -X -v ON_ERROR_STOP=1 -d postgres <<'SQL'
+          CREATE ROLE anon NOLOGIN;
+          CREATE ROLE authenticated NOLOGIN;
+          CREATE ROLE service_role NOLOGIN BYPASSRLS;
+          CREATE DATABASE buildpulse_translation_test_ci;
+          CREATE DATABASE buildpulse_reporting_test_ci;
+          CREATE DATABASE buildpulse_article_release_test_ci;
+          CREATE DATABASE buildpulse_ai_budget_test_ci;
+          CREATE DATABASE buildpulse_chat_bridge_test_ci;
+          CREATE DATABASE buildpulse_agent_governance_test_ci;
+          SQL
+      - name: Execute translation fixture
+        run: psql -X -v ON_ERROR_STOP=1 -d buildpulse_translation_test_ci -f migration/enteledata/tests/full-translation-queue-rehearsal.sql
+      - name: Execute reporting fixture
+        if: ${{ !cancelled() }}
+        run: psql -X -v ON_ERROR_STOP=1 -d buildpulse_reporting_test_ci -f migration/enteledata/tests/reporting-queue-rehearsal.sql
+      - name: Execute atomic article release fixture
+        if: ${{ !cancelled() }}
+        run: psql -X -v ON_ERROR_STOP=1 -d buildpulse_article_release_test_ci -f migration/enteledata/tests/article-release-rehearsal.sql
+
+      - name: Execute atomic AI reservation fixture
+        if: ${{ !cancelled() }}
+        run: psql -X -v ON_ERROR_STOP=1 -d buildpulse_ai_budget_test_ci -f migration/enteledata/tests/ai-budget-reservation-rehearsal.sql
+
+      - name: Execute public chat admission and legacy bridge fixture
+        if: ${{ !cancelled() }}
+        run: psql -X -v ON_ERROR_STOP=1 -d buildpulse_chat_bridge_test_ci -f migration/enteledata/tests/public-chat-bridge-rehearsal.sql
+
+      - name: Execute agent governance fixture
+        if: ${{ !cancelled() }}
+        run: psql -X -v ON_ERROR_STOP=1 -d buildpulse_agent_governance_test_ci -f migration/enteledata/tests/agent-governance-rehearsal.sql

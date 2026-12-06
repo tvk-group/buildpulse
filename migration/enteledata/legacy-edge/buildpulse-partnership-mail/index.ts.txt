@@ -1,0 +1,14 @@
+import "jsr:@supabase/functions-js/edge-runtime.d.ts";import{createClient}from"npm:@supabase/supabase-js@2";
+Deno.serve(async(req:Request)=>{if(req.method!=="POST")return new Response("method",{status:405});
+ const expected=Deno.env.get("BUILDPULSE_HOSTINGER_WEBHOOK_SECRET")??"";const auth=req.headers.get("authorization")??"";
+ if(!expected||auth!==`Bearer ${expected}`)return new Response("unauthorized",{status:401});
+ const body=await req.json().catch(()=>null);if(!body)return new Response("bad request",{status:400});
+ const url=Deno.env.get("SUPABASE_URL")!,key=Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;const db=createClient(url,key,{auth:{persistSession:false}});
+ const event=body?.event??body?.type??"message.received";if(event!=="message.received")return new Response("ok",{status:200});const data=body?.data??body;
+ const from=String(data?.from?.address??data?.from??"").toLowerCase();const subject=String(data?.subject??"").slice(0,500);const providerId=String(data?.messageId??data?.message_id??data?.uid??"")||null;
+ if(!from)return new Response("ok",{status:200});
+ const domain=from.split("@")[1]??null;
+ let {data:thread}=await db.from("buildpulse_partnership_threads").select("id").eq("contact_email",from).maybeSingle();
+ if(!thread){const ins=await db.from("buildpulse_partnership_threads").insert({partner_name:domain||from,partner_domain:domain,contact_email:from,status:"replied",last_inbound_at:new Date().toISOString(),notes:"Created automatically from authenticated Hostinger inbound webhook."}).select("id").single();thread=ins.data}
+ if(thread?.id){await db.from("buildpulse_partnership_messages").upsert({thread_id:thread.id,direction:"inbound",provider:"hostinger",provider_message_id:providerId,subject,body_excerpt:null,classification:"untrusted_inbound",risk_flags:["untrusted_email_content"],requires_approval:true},{onConflict:"provider,provider_message_id",ignoreDuplicates:true});await db.from("buildpulse_partnership_threads").update({status:"replied",last_inbound_at:new Date().toISOString(),updated_at:new Date().toISOString()}).eq("id",thread.id)}
+ return new Response(JSON.stringify({ok:true,event}),{status:200,headers:{"content-type":"application/json"}})});

@@ -1,7 +1,7 @@
-import { createBrowserClient } from "@supabase/ssr";
-import { getSupabasePublicConfig } from "@/lib/supabase/env";
+import {createBrowserClient} from "@supabase/ssr";
+import {requireSupabasePublicConfig} from "@/lib/supabase/env";
 
-export const createClient = () => {
-  const { url, key } = getSupabasePublicConfig();
-  return createBrowserClient(url, key);
+export const createClient=()=>{
+ const {url,key}=requireSupabasePublicConfig();
+ return createBrowserClient(url,key);
 };
