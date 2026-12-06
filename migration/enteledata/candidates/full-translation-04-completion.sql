@@ -21,9 +21,15 @@ BEGIN
   OR jsonb_typeof(p_payload->'body_text') IS DISTINCT FROM 'string'
   OR length(trim(p_payload->>'title'))=0 OR length(trim(p_payload->>'body_text'))=0
   OR length(p_payload::text)>200000
+  OR p_payload->'provenance'->>'article_id' IS DISTINCT FROM j.article_id::text
+  OR jsonb_typeof(p_payload->'provenance'->'key_facts') IS DISTINCT FROM 'array'
+  OR coalesce(jsonb_typeof(p_payload->'summary'),'missing') NOT IN ('string','null')
+  OR coalesce(jsonb_typeof(p_payload->'provenance'->'why_it_matters'),'missing') NOT IN ('string','null')
+  OR coalesce(jsonb_typeof(p_payload->'provenance'->'context'),'missing') NOT IN ('string','null')
   OR p_payload->'provenance'->>'article_revision' IS DISTINCT FROM p_revision
   OR p_payload->'provenance'->>'coverage' IS DISTINCT FROM 'full_article_v1'
  THEN RAISE EXCEPTION 'invalid_translation_payload'; END IF;
+ IF EXISTS(SELECT 1 FROM jsonb_array_elements(p_payload->'provenance'->'key_facts') f(value) WHERE jsonb_typeof(f.value)<>'string' OR length(trim(f.value#>>'{}'))=0) THEN RAISE EXCEPTION 'invalid_translation_facts'; END IF;
  IF p_auto_approved IS TRUE AND (
   p_payload->'provenance'->'automatic_review_passed' IS DISTINCT FROM 'true'::jsonb
   OR p_payload->'provenance'->>'release_mode' IS DISTINCT FROM 'automated_machine_translation'
