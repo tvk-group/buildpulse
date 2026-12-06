@@ -48,6 +48,11 @@ export async function draftFullArticleLocalization(storyId:string,locale:string)
  const target=articleLocale(locale);if(!target)throw new Error("invalid_locale");
  const db=createAdminClient();if(!db)throw new Error("database_unavailable");
  const original=await publishedArticleInput(db,storyId);
+ if(process.env.BUILDPULSE_VERSIONED_TRANSLATION_QUEUE==="1"){
+  const queued=await db.rpc("bp_full_translation_enqueue",{p_story:storyId});
+  if(queued.error||typeof queued.data!=="number"||queued.data<0)throw new Error("translation_enqueue_failed");
+  return {status:"queued",requestedLocale:target,enqueued:queued.data,revision:original.revision};
+ }
  const old=await db.from("buildpulse_story_localizations").select("id,translation_state,body_text,provenance,updated_at").eq("story_id",storyId).eq("locale",target).maybeSingle();
  if(old.error)throw new Error("localization_lookup_failed");
  if(old.data?.body_text?.trim()&&old.data.provenance?.article_revision===original.revision&&old.data.provenance?.coverage==="full_article_v1")return {skipped:true,reason:"revision_exists",id:old.data.id};
