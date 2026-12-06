@@ -9,6 +9,7 @@ CREATE TABLE public.buildpulse_ai_usage_events(id uuid PRIMARY KEY DEFAULT gen_r
 GRANT SELECT,UPDATE ON public.buildpulse_ai_budgets TO service_role;
 GRANT SELECT,INSERT ON public.buildpulse_ai_usage_events TO service_role;
 \ir ../candidates/ai-budget-reservation.sql
+\ir ../candidates/ai-budget-reservation-metrics.sql
 BEGIN;
 INSERT INTO public.buildpulse_ai_budgets(task,daily_token_limit,daily_request_limit,enabled) VALUES
  ('news_draft',1000,3,true),('localize',1000,5,true),('ops',1000,5,false),('summarize',100,5,true),('seo',NULL,1,true);
@@ -40,6 +41,9 @@ BEGIN
  IF public.bp_ai_reserve('summarize','local',1)->>'kind'<>'denied' THEN RAISE EXCEPTION 'overage not enforced'; END IF;
  a:=public.bp_ai_reserve('seo','local',100);
  IF a->>'kind'<>'reserved' OR public.bp_ai_reserve('seo','local',1)->>'code'<>'request_limit' THEN RAISE EXCEPTION 'request count not reserved'; END IF;
+ a:=public.bp_ai_reservation_metrics();
+ IF NOT EXISTS(SELECT 1 FROM jsonb_array_elements(a->'tasks') q WHERE q->>'task'='news_draft' AND (q->>'reservation_count')::int=2 AND (q->>'reserved_or_charged_tokens')::int=1000 AND (q->>'outstanding')::int=0) THEN RAISE EXCEPTION 'reservation metrics inconsistent'; END IF;
+ IF NOT EXISTS(SELECT 1 FROM jsonb_array_elements(a->'tasks') q WHERE q->>'task'='summarize' AND (q->>'over_reservation_count')::int=1) THEN RAISE EXCEPTION 'overage metrics inconsistent'; END IF;
  RAISE NOTICE 'Sequential AI reservation fixture passed';
 END $$;
 RESET ROLE;
