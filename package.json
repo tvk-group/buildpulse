@@ -11,12 +11,13 @@
     "test": "vitest run",
     "check:source-hygiene": "node scripts/test-buildpulse-source-hygiene.mjs",
     "check:payment-verifiers": "node scripts/test-buildpulse-payment-verifiers.mjs",
-    "test:offline-migration": "node --experimental-transform-types --test scripts/machine-intake.test.mjs scripts/check-container-build-env.test.mjs scripts/edge-inventory.test.mjs scripts/read-only-agent-policy.test.mjs scripts/ai-budget-policy.test.mjs scripts/article-translation.test.mjs scripts/story-report-policy.test.mjs && npm run test:translation-queue && npm run test:news-publication && npm run test:editorial-index",
+    "test:offline-migration": "node --experimental-transform-types --test scripts/machine-intake.test.mjs scripts/check-container-build-env.test.mjs scripts/edge-inventory.test.mjs scripts/read-only-agent-policy.test.mjs scripts/ai-budget-policy.test.mjs scripts/article-translation.test.mjs scripts/story-report-policy.test.mjs && npm run test:translation-queue && npm run test:news-publication && npm run test:editorial-index && npm run test:reporting-queue",
     "check:edge-inventory": "node scripts/edge-inventory.mjs --inventory-only",
     "check:edge-cutover": "node scripts/edge-inventory.mjs",
     "test:translation-queue": "node scripts/test-translation-queue.mjs",
     "test:news-publication": "node scripts/test-news-publication-policies.mjs",
-    "test:editorial-index": "node scripts/test-editorial-index.mjs"
+    "test:editorial-index": "node scripts/test-editorial-index.mjs",
+    "test:reporting-queue": "node scripts/test-reporting-queue.mjs"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.0",
