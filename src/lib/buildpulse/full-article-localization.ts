@@ -7,7 +7,7 @@ const articleColumns="id,headline,dek,body_markdown,key_facts,why_it_matters,con
 const storyColumns="id,verified_at,verified_by,canonical_source_url,corrected_at,publication_state,verification_state";
 const strip=(s:string)=>s.trim().replace(/^\x60\x60\x60(?:json)?\s*/i,"").replace(/\x60\x60\x60$/,"").trim();
 type Db=NonNullable<ReturnType<typeof createAdminClient>>;
-async function publishedInput(db:Db,storyId:string){
+export async function publishedArticleInput(db:Db,storyId:string){
  const [storyResult,articleResult]=await Promise.all([
   db.from("buildpulse_stories").select(storyColumns).eq("id",storyId).maybeSingle(),
   db.from("buildpulse_story_articles").select(articleColumns).eq("story_id",storyId).maybeSingle()
@@ -20,7 +20,7 @@ async function publishedInput(db:Db,storyId:string){
 export async function draftFullArticleLocalization(storyId:string,locale:string){
  const target=articleLocale(locale);if(!target)throw new Error("invalid_locale");
  const db=createAdminClient();if(!db)throw new Error("database_unavailable");
- const original=await publishedInput(db,storyId);
+ const original=await publishedArticleInput(db,storyId);
  const old=await db.from("buildpulse_story_localizations").select("id,translation_state,body_text,provenance,updated_at").eq("story_id",storyId).eq("locale",target).maybeSingle();
  if(old.error)throw new Error("localization_lookup_failed");
  if(old.data?.body_text?.trim()&&old.data.provenance?.article_revision===original.revision&&old.data.provenance?.coverage==="full_article_v1")return {skipped:true,reason:"revision_exists",id:old.data.id};
@@ -34,7 +34,7 @@ export async function draftFullArticleLocalization(storyId:string,locale:string)
   translated.push(...validateTranslationBatch(batch,parsed));providers.add(out.provider);models.add(out.model);
  }
  const full=assembleArticleTranslation(segments,translated);
- const latest=await publishedInput(db,storyId);
+ const latest=await publishedArticleInput(db,storyId);
  if(latest.revision!==original.revision)throw new Error("article_revision_changed");
  const row={story_id:storyId,locale:target,title:full.title,summary:full.summary,body_text:full.body_text,translation_state:"review",provider:[...providers].join(","),model:[...models].join(","),source_language:null,provenance:{coverage:"full_article_v1",article_revision:original.revision,article_id:original.article.id,canonical_source_url:original.story.canonical_source_url,verified_at:original.story.verified_at,generated_at:new Date().toISOString(),segment_count:full.segment_count,key_facts:full.key_facts,why_it_matters:full.why_it_matters,context:full.context},updated_at:new Date().toISOString()};
  // Never overwrite approved or rejected editorial decisions. Conditional update fences concurrent reviews.
