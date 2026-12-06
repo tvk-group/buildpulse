@@ -1,3 +1,4 @@
+import {validateEditorialReview} from "@/lib/buildpulse/editorial-review-policy";
 import {NextRequest,NextResponse} from "next/server";
 import {requireBuildPulseWorkforce} from "@/lib/buildpulse/workforce-auth";
 import {createAdminClient} from "@/lib/supabase/admin";
@@ -10,16 +11,16 @@ const reply=(body:unknown,status=200)=>NextResponse.json(body,{status,headers:{"
 export async function GET(req:NextRequest){
  const auth=await requireBuildPulseWorkforce(roles);if(!auth.ok)return reply({ok:false,error:auth.reason},403);
  const id=req.nextUrl.searchParams.get("id");
- if(!id||!uuid.test(id))return reply({ok:false,error:"invalid_article_id"},400);
+ if(id!==null&&!uuid.test(id))return reply({ok:false,error:"invalid_article_id"},400);
  const db=createAdminClient();if(!db)return reply({ok:false,error:"database_unavailable"},503);
+ if(id===null){const rows=await db.from("buildpulse_story_articles").select("id,story_id,headline,generated_at").eq("generation_state","review").eq("generated_by","buildpulse-original-report-v2").is("published_at",null).order("generated_at",{ascending:true}).order("id").limit(50);return rows.error?reply({ok:false,error:"review_inventory_failed"},503):reply({ok:true,articles:rows.data??[]});}
  try{const review=await reviewableOriginalArticle(db,id);return reply({ok:true,article:review.article,evidence:review.source.evidence,revision:review.revision,sourceRevision:review.source.revision})}
  catch{return reply({ok:false,error:"article_review_unavailable"},409)}
 }
 export async function POST(req:NextRequest){
  const auth=await requireBuildPulseWorkforce(roles);if(!auth.ok)return reply({ok:false,error:auth.reason},403);
- const body=await req.json().catch(()=>null);
- if(!body||typeof body.articleId!=="string"||!uuid.test(body.articleId)||typeof body.revision!=="string"||!/^[a-f0-9]{64}$/.test(body.revision)||body.decision!=="publish"||typeof body.notes!=="string"||body.notes.trim().length<2||body.notes.length>2000)return reply({ok:false,error:"invalid_request"},400);
+ const body=validateEditorialReview(await req.json().catch(()=>null),"article");if(!body)return reply({ok:false,error:"invalid_request"},400);
  const db=createAdminClient();if(!db)return reply({ok:false,error:"database_unavailable"},503);
- try{return reply({ok:true,...await publishReviewedOriginalArticle(db,body.articleId,body.revision,auth.userId,body.notes.trim())})}
+ try{return reply({ok:true,...await publishReviewedOriginalArticle(db,body.id,body.revision,auth.userId,body.notes)})}
  catch{return reply({ok:false,error:"publication_not_confirmed"},409)}
 }
