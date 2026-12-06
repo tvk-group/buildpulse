@@ -1,3 +1,4 @@
+import {readWorkforceJson} from "@/lib/buildpulse/workforce-json-policy";
 import {NextRequest,NextResponse} from "next/server";
 import {requireBuildPulseWorkforce} from "@/lib/buildpulse/workforce-auth";
 import {createAdminClient} from "@/lib/supabase/admin";
@@ -23,7 +24,8 @@ export async function POST(req:NextRequest){
  const auth=await requireBuildPulseWorkforce(["founder","admin"]);
  if(!auth.ok)return reply({ok:false,error:auth.reason},403);
  if(process.env.BUILDPULSE_ATOMIC_AGENT_CONTROL!=="1")return reply({ok:false,error:"atomic_agent_control_not_enabled"},503);
- const input=parseAgentDecision(await req.json().catch(()=>null));
+ const parsed=await readWorkforceJson(req);if(!parsed.ok)return reply({ok:false,error:parsed.error},parsed.status);
+ const input=parseAgentDecision(parsed.value);
  if(!input)return reply({ok:false,error:"invalid_request"},400);
  const db=createAdminClient();if(!db)return reply({ok:false,error:"unavailable"},503);
  const r=await db.rpc("bp_agent_decide",{p_approval:input.approvalId,p_actor:auth.userId,p_revision:input.revision,p_decision:input.decision,p_notes:input.notes});
