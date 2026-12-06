@@ -7,6 +7,9 @@ on:
       - 'migration/enteledata/candidates/**'
       - 'migration/enteledata/tests/**'
       - '.github/workflows/isolated-sql.yml'
+      - 'scripts/check-migration-sql*.mjs'
+  pull_request:
+    branches: [work/aws-migration-full-edition, main]
   workflow_dispatch:
 
 permissions:
@@ -44,6 +47,13 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # existing TVK pinned checkout
         with:
           persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Validate migration SQL lexical preflight
+        run: |
+          node --test scripts/check-migration-sql.test.mjs
+          node scripts/check-migration-sql.mjs
       - name: Prepare isolated fixture roles and databases
         shell: bash
         run: |

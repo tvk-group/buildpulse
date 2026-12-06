@@ -1,3 +1,4 @@
+import {sameDatabaseInstant as sameInstant} from "./database-time-policy";
 type Obj=Record<string,unknown>;
 const object=(v:unknown):v is Obj=>!!v&&typeof v==="object"&&!Array.isArray(v);
 const uuid=(v:unknown):v is string=>typeof v==="string"&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v);
@@ -9,10 +10,6 @@ export function parseReportingClaim(v:unknown):ReportingClaim{
  if(v.kind==="superseded"&&uuid(v.job_id))return {kind:"superseded",job_id:v.job_id};
  if(v.kind!=="claimed"||!uuid(v.job_id)||!uuid(v.story_id)||!uuid(v.lease_token)||typeof v.attempt!=="number"||!Number.isInteger(v.attempt)||v.attempt<1||v.attempt>5||!object(v.snapshot)||!object(v.snapshot.story)||v.snapshot.story.id!==v.story_id||typeof v.snapshot.history_enabled!=="boolean"||(v.snapshot.prior!==null&&(!object(v.snapshot.prior)||!uuid(v.snapshot.prior.id))))throw Error("report_claim_invalid");
  return {kind:"claimed",job_id:v.job_id,story_id:v.story_id,lease_token:v.lease_token,attempt:v.attempt,snapshot:{story:v.snapshot.story,prior:v.snapshot.prior as Obj|null,history_enabled:v.snapshot.history_enabled}};
-}
-function sameInstant(a:unknown,b:unknown){
- if(a===null||a===undefined)return b===null||b===undefined;
- return typeof a==="string"&&typeof b==="string"&&Number.isFinite(Date.parse(a))&&Date.parse(a)===Date.parse(b);
 }
 export function reportingSnapshotMatches(job:ReportingJob,story:Obj,prior:Obj|null){
  const s=job.snapshot.story,p=job.snapshot.prior;

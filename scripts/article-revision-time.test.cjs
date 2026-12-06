@@ -1,0 +1,23 @@
+const {test}=require('node:test');
+const assert=require('node:assert/strict');
+const {join}=require('node:path');
+const {createHash}=require('node:crypto');
+const {articleRevision,releasedArticleMatchesSource}=require(join(process.env.BUILDPULSE_TIME_TEST_DIST,'article-revision.js'));
+const {articleSegments}=require(join(process.env.BUILDPULSE_TIME_TEST_DIST,'article-translation-policy.js'));
+const a='2026-12-06T12:00:00.123456Z',b='2026-12-06T12:00:00.123457Z';
+const article={headline:'A report',dek:'Summary',body_markdown:'First paragraph.',key_facts:['A fact'],why_it_matters:null,context:null,published_at:a,generated_by:'legacy'};
+const story={verified_at:b,corrected_at:null,canonical_source_url:'https://example.com/report'};
+function released(s=story,base=article){const r={...base,generated_by:'buildpulse-original-report-v2'};return {...r,evidence:[{type:'editorial_release_v1',authorized_audit_id:'fixture-1',verified_at:s.verified_at,corrected_at:s.corrected_at,canonical_source_url:s.canonical_source_url,article_revision:articleRevision(r,s)}]};}
+test('revision v1 hash remains byte-for-byte compatible',()=>{const expected=createHash('sha256').update(JSON.stringify({version:1,segments:articleSegments(article),verifiedAt:story.verified_at,correctedAt:null,canonicalSource:story.canonical_source_url})).digest('hex');assert.equal(articleRevision(article,story),expected)});
+test('legacy source without correction retained',()=>assert.equal(releasedArticleMatchesSource(article,story),true));
+test('legacy article published one microsecond before correction is withheld',()=>assert.equal(releasedArticleMatchesSource(article,{...story,corrected_at:b}),false));
+test('equal corrected and published instant accepted',()=>assert.equal(releasedArticleMatchesSource(article,{...story,corrected_at:a}),true));
+test('equivalent timezone instant accepted',()=>assert.equal(releasedArticleMatchesSource(article,{...story,corrected_at:'2026-12-06T15:00:00.123456+03:00'}),true));
+test('malformed correction metadata fails closed',()=>{for(const corrected_at of ['',false,'2026-02-30T12:00:00Z'])assert.equal(releasedArticleMatchesSource(article,{...story,corrected_at}),false)});
+test('corrected source requires valid publication timestamp',()=>{for(const published_at of [null,undefined,'bad'])assert.equal(releasedArticleMatchesSource({...article,published_at},{...story,corrected_at:a}),false)});
+test('valid editorial receipt accepted',()=>assert.equal(releasedArticleMatchesSource(released(),story),true));
+test('corrected article receipt cannot override stale publication',()=>{const s={...story,corrected_at:b};assert.equal(releasedArticleMatchesSource(released(s),s),false)});
+test('reviewed corrected article with later publication accepted',()=>{const s={...story,corrected_at:a};assert.equal(releasedArticleMatchesSource(released(s,{...article,published_at:b}),s),true)});
+test('missing editorial receipt remains blocked',()=>assert.equal(releasedArticleMatchesSource({...article,generated_by:'buildpulse-original-report-v2'},story),false));
+test('changed source revision remains blocked',()=>assert.equal(releasedArticleMatchesSource(released(),{...story,verified_at:a}),false));
+test('changed article text remains blocked',()=>assert.equal(releasedArticleMatchesSource({...released(),headline:'Changed'},story),false));

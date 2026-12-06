@@ -1,13 +1,19 @@
 import type {Segment} from "./article-translation-policy";
 
-// Conservative literal-number comparison: a mismatch routes to human review,
-// rather than guessing whether a locale-specific number conversion is equivalent.
-function numbers(value:string):string[]{
- const normal=value.replace(/[٠-٩]/g,c=>String(c.charCodeAt(0)-0x660)).replace(/[۰-۹]/g,c=>String(c.charCodeAt(0)-0x6f0)).replace(/[०-९]/g,c=>String(c.charCodeAt(0)-0x966)).replace(/[０-９]/g,c=>String(c.charCodeAt(0)-0xff10));
- return (normal.match(/[0-9]+(?:[.,:/-][0-9]+)*/g)??[]).sort();
+// Conservative numeric-token comparison: changes or unsupported numeral forms
+// require human review, rather than guessing whether a conversion is equivalent.
+function numbers(value:string):string[]|null{
+ const normal=value.replace(/[٠-٩]/g,c=>String(c.charCodeAt(0)-0x660)).replace(/[۰-۹]/g,c=>String(c.charCodeAt(0)-0x6f0)).replace(/[०-९]/g,c=>String(c.charCodeAt(0)-0x966)).replace(/[０-９]/g,c=>String(c.charCodeAt(0)-0xff10)).replace(/[−－]/g,"-").replace(/＋/g,"+").replace(/[％٪]/g,"%").replace(/￥/g,"¥").replace(/＄/g,"$").replace(/￡/g,"£");
+ if([...normal.matchAll(/\p{Nd}/gu)].some(m=>!/[0-9]/.test(m[0])))return null;
+ const tokens=normal.match(/(?:\p{Sc}[\t \u00a0\u202f]*)?[+-]?[0-9]+(?:[.,:/-][0-9]+)*(?:[\t \u00a0\u202f]*(?:[%‰‱]|\p{Sc}))?/gu)??[];
+ return tokens.map(t=>t.replace(/[\t \u00a0\u202f]/g,"")).sort();
 }
 export function literalNumbersPreserved(source:Segment[],translated:Segment[]):boolean{
- return source.length===translated.length&&source.every((s,i)=>s.id===translated[i]?.id&&JSON.stringify(numbers(s.text))===JSON.stringify(numbers(translated[i].text)));
+ return source.length===translated.length&&source.every((s,i)=>{
+  if(s.id!==translated[i]?.id)return false;
+  const before=numbers(s.text),after=numbers(translated[i].text);
+  return before!==null&&after!==null&&JSON.stringify(before)===JSON.stringify(after);
+ });
 }
 export function translationReviewPassed(expected:Segment[],response:unknown):boolean{
  if(!response||typeof response!=="object"||Array.isArray(response))return false;
