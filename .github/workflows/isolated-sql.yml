@@ -7,6 +7,8 @@ on:
       - 'migration/enteledata/candidates/**'
       - 'migration/enteledata/tests/**'
       - '.github/workflows/isolated-sql.yml'
+  pull_request:
+    branches: [work/aws-migration-full-edition, main]
   workflow_dispatch:
 
 permissions:
