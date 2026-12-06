@@ -48,3 +48,24 @@ export async function readPublicChatRequest(req:Request){
  }catch(e){if(e instanceof ChatRequestError)throw e;throw new ChatRequestError("invalid_json",400)}
  finally{reader.releaseLock()}
 }
+
+export function fitPublicChatHistory(value:unknown,latest:string):PublicChatMessage[]{
+ const current=cleanPublicChatMessages([{role:"user",content:latest}])[0];
+ const messages:PublicChatMessage[]=[current];
+ const history=Array.isArray(value)?value:[];
+ let bytes=new TextEncoder().encode(current.content).byteLength;
+ for(let i=history.length-1;i>=0&&messages.length<PUBLIC_CHAT_LIMITS.maxHistoryMessages;i--){
+  const row=history[i];
+  if(!object(row)||(row.role!=="user"&&row.role!=="assistant")||typeof row.content!=="string")break;
+  const content=row.content.trim();
+  if(!content||content.length>PUBLIC_CHAT_LIMITS.maxInputCharacters)break;
+  const added=new TextEncoder().encode(content).byteLength;
+  if(bytes+added>PUBLIC_CHAT_LIMITS.maxHistoryBytes)break;
+  const trial=[{role:row.role,content},...messages] as PublicChatMessage[];
+  // Leave room for optional consent metadata and JSON escaping.
+  if(new TextEncoder().encode(JSON.stringify({messages:trial})).byteLength>PUBLIC_CHAT_LIMITS.maxRequestBytes-2048)break;
+  messages.unshift({role:row.role,content});bytes+=added;
+ }
+ if(new TextEncoder().encode(JSON.stringify({messages})).byteLength>PUBLIC_CHAT_LIMITS.maxRequestBytes-2048)throw new ChatRequestError("request_too_large",413);
+ return messages;
+}
