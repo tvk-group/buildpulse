@@ -30,5 +30,12 @@ export async function publishReviewedOriginalArticle(db:Db,id:string,revision:st
  if(error||!saved)throw new Error("article_release_not_confirmed");
  // The authorization record is deliberately written before the conditional publication.
  // A failed conditional update never claims publication, even if authorization remains in the audit ledger.
- return {id:saved.id,storyId:saved.story_id,publishedAt:saved.published_at,revision,translationEligibility:"published_revision"};
+ let translationQueue:{state:string;enqueued?:number}={state:"queue_not_enabled"};
+ if(process.env.BUILDPULSE_VERSIONED_TRANSLATION_QUEUE==="1"){
+  try{
+   const queued=await db.rpc("bp_full_translation_enqueue",{p_story:saved.story_id});
+   translationQueue=queued.error||!Number.isInteger(queued.data)||queued.data<0?{state:"scan_recovery_required"}:{state:"enqueue_confirmed",enqueued:queued.data};
+  }catch{translationQueue={state:"scan_recovery_required"}}
+ }
+ return {id:saved.id,storyId:saved.story_id,publishedAt:saved.published_at,revision,translationEligibility:"published_revision",translationQueue};
 }
