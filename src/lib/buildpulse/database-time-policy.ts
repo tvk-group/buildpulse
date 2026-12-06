@@ -18,7 +18,7 @@ export function databaseInstant(value:unknown):bigint|null{
   offset=(zone[0]==="-"?-1:1)*(h*60+n);
  }
  const micros=BigInt((m[7]??"").padEnd(6,"0"));
- return BigInt(date.getTime()-offset*60000)*1000n+micros;
+ return BigInt(date.getTime()-offset*60000)*BigInt(1000)+micros;
 }
 export function sameDatabaseInstant(a:unknown,b:unknown):boolean{
  if(a===null||a===undefined)return b===null||b===undefined;
