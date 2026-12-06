@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "sourceRevision": "b24040dc8a3fb6c24dcae1d624c464cc0fdb2cfd",
+  "sourceRevision": "0f0e07e58b567ed39b66e28b586ec072db23fa10",
   "scope": "Source inventory, not runtime verification",
   "pages": [
     {
@@ -336,6 +336,10 @@
       "path": "src/app/workforce/finance/page.tsx"
     },
     {
+      "route": "/workforce/publication",
+      "path": "src/app/workforce/publication/page.tsx"
+    },
+    {
       "route": "/workforce/security",
       "path": "src/app/workforce/security/page.tsx"
     },
@@ -558,6 +562,10 @@
       "path": "src/app/api/cron/buildpulse-reporting/route.ts"
     },
     {
+      "route": "/api/cron/buildpulse-reporting-queue",
+      "path": "src/app/api/cron/buildpulse-reporting-queue/route.ts"
+    },
+    {
       "route": "/api/cron/buildpulse-translation-queue",
       "path": "src/app/api/cron/buildpulse-translation-queue/route.ts"
     },
@@ -664,6 +672,10 @@
     {
       "route": "/api/workforce/ai/evaluations/run",
       "path": "src/app/api/workforce/ai/evaluations/run/route.ts"
+    },
+    {
+      "route": "/api/workforce/articles/queue",
+      "path": "src/app/api/workforce/articles/queue/route.ts"
     },
     {
       "route": "/api/workforce/articles/release",
