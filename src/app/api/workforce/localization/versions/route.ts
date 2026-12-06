@@ -1,3 +1,4 @@
+import {validateEditorialReview} from "@/lib/buildpulse/editorial-review-policy";
 import {NextRequest,NextResponse} from "next/server";
 import {createAdminClient} from "@/lib/supabase/admin";
 import {requireBuildPulseWorkforce} from "@/lib/buildpulse/workforce-auth";
@@ -24,12 +25,14 @@ export async function GET(req:NextRequest){
 export async function POST(req:NextRequest){
  const auth=await requireBuildPulseWorkforce(roles);if(!auth.ok)return reply({ok:false,error:auth.reason},403);
  if(process.env.BUILDPULSE_VERSIONED_TRANSLATION_QUEUE!=="1")return reply({ok:false,error:"queue_not_enabled"},503);
- const b=await req.json().catch(()=>null);
- if(!b||typeof b.versionId!=="string"||!uuid.test(b.versionId)||!["approve","reject"].includes(b.decision)||typeof b.notes!=="string"||b.notes.trim().length<2||b.notes.length>2000)return reply({ok:false,error:"invalid_request"},400);
+ const b=validateEditorialReview(await req.json().catch(()=>null),"translation");if(!b)return reply({ok:false,error:"invalid_request"},400);
  const db=createAdminClient();if(!db)return reply({ok:false,error:"database_unavailable"},503);
- const r=await db.rpc("bp_full_translation_review",{p_version:b.versionId,p_actor:auth.userId,p_decision:b.decision,p_notes:b.notes.trim()});
+ const version=await db.from("buildpulse_full_translation_versions").select("article_revision,release_state").eq("job_id",b.id).maybeSingle();
+ if(version.error)return reply({ok:false,error:"version_lookup_failed"},503);
+ if(!version.data||version.data.article_revision!==b.revision||version.data.release_state!=="review")return reply({ok:false,error:"revision_or_state_changed"},409);
+ const r=await db.rpc("bp_full_translation_review",{p_version:b.id,p_actor:auth.userId,p_decision:b.decision,p_notes:b.notes});
  if(r.error)return reply({ok:false,error:"review_failed"},503);
  if(r.data?.kind==="forbidden")return reply({ok:false,error:"forbidden"},403);
  if(r.data?.kind!=="reviewed"||r.data?.state!==(b.decision==="approve"?"approved":"rejected"))return reply({ok:false,error:"review_not_confirmed"},409);
- return reply({ok:true,state:r.data.state});
+ return reply({ok:true,state:r.data.state,versionId:b.id,revision:b.revision});
 }
