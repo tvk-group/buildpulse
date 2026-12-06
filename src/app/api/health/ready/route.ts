@@ -12,7 +12,9 @@ export async function GET(){
  try{
   const db=createAdminClient();if(!db)return reply(false);
   if(process.env.BUILDPULSE_PUBLIC_CHAT_ENABLED==="1"&&process.env.BUILDPULSE_AI_ATOMIC_RESERVATIONS!=="1")return reply(false);
+  if(process.env.BUILDPULSE_AGENT_SCHEDULER_CUTOVER_CONFIRMED==="1"&&process.env.BUILDPULSE_ATOMIC_AGENT_CONTROL!=="1")return reply(false);
   const checks=[{table:"buildpulse_agents",column:"id"}];
+  if(process.env.BUILDPULSE_ATOMIC_AGENT_CONTROL==="1")checks.push({table:"buildpulse_agent_runs",column:"id"},{table:"buildpulse_agent_approvals",column:"id"},{table:"buildpulse_workforce_audit_log",column:"id"});
   if(process.env.BUILDPULSE_PUBLIC_CHAT_ENABLED==="1")checks.push({table:"buildpulse_public_chat_windows",column:"minute_start"},{table:"buildpulse_ai_budgets",column:"task"});
   if(process.env.BUILDPULSE_LEGACY_EDITORIAL_BRIDGE==="1")checks.push({table:"buildpulse_legacy_editorial_leases",column:"lane"});
   if(process.env.BUILDPULSE_REPORTING_QUEUE==="1")checks.push({table:"buildpulse_reporting_jobs",column:"id"},{table:"buildpulse_reporting_scan",column:"singleton"});
