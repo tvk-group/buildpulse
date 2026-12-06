@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "sourceRevision": "460bc8a458b49b677f77742d3d0a6f09a43971df",
+  "sourceRevision": "b24040dc8a3fb6c24dcae1d624c464cc0fdb2cfd",
   "scope": "Source inventory, not runtime verification",
   "pages": [
     {
@@ -542,12 +542,24 @@
       "path": "src/app/api/cron/buildpulse-editions/route.ts"
     },
     {
+      "route": "/api/cron/buildpulse-full-localize",
+      "path": "src/app/api/cron/buildpulse-full-localize/route.ts"
+    },
+    {
       "route": "/api/cron/buildpulse-ingest",
       "path": "src/app/api/cron/buildpulse-ingest/route.ts"
     },
     {
       "route": "/api/cron/buildpulse-localize",
       "path": "src/app/api/cron/buildpulse-localize/route.ts"
+    },
+    {
+      "route": "/api/cron/buildpulse-reporting",
+      "path": "src/app/api/cron/buildpulse-reporting/route.ts"
+    },
+    {
+      "route": "/api/cron/buildpulse-translation-queue",
+      "path": "src/app/api/cron/buildpulse-translation-queue/route.ts"
     },
     {
       "route": "/api/cron/sovra-market-learning",
@@ -654,6 +666,10 @@
       "path": "src/app/api/workforce/ai/evaluations/run/route.ts"
     },
     {
+      "route": "/api/workforce/articles/release",
+      "path": "src/app/api/workforce/articles/release/route.ts"
+    },
+    {
       "route": "/api/workforce/connections/reports",
       "path": "src/app/api/workforce/connections/reports/route.ts"
     },
@@ -676,6 +692,10 @@
     {
       "route": "/api/workforce/localization/review",
       "path": "src/app/api/workforce/localization/review/route.ts"
+    },
+    {
+      "route": "/api/workforce/localization/versions",
+      "path": "src/app/api/workforce/localization/versions/route.ts"
     },
     {
       "route": "/api/workforce/marketplace/review",
