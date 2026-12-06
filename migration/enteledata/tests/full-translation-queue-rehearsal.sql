@@ -65,6 +65,8 @@ BEGIN
  IF answer->>'kind'<>'superseded' THEN RAISE EXCEPTION 'stale source completed'; END IF;
  IF public.bp_full_translation_enqueue(story)<>0 THEN RAISE EXCEPTION 'stale article requeued'; END IF;
  UPDATE public.buildpulse_story_articles SET body_markdown='Corrected fixture body',published_at=now() WHERE id=article;
+ IF public.bp_full_translation_enqueue(story)<>0 THEN RAISE EXCEPTION 'correction without reverification queued'; END IF;
+ UPDATE public.buildpulse_stories SET verified_at=now() WHERE id=story;
  IF public.bp_full_translation_enqueue(story)<>25 THEN RAISE EXCEPTION 'corrected revision fanout failed'; END IF;
  IF (SELECT count(*) FROM public.buildpulse_full_translation_versions)<>1 THEN RAISE EXCEPTION 'prior version lost'; END IF;
  RAISE NOTICE 'Sequential translation queue fixture passed';
