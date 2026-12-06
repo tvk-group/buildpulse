@@ -1,3 +1,4 @@
+import {validateProviderConnection,boundedProviderJson,parseProviderAnswer} from "@/lib/buildpulse/ai-provider-transport-policy";
 import {estimateReservationTokens,requestOutputLimit,normalizeProviderUsage,confirmedReservation,confirmedSettlement} from "@/lib/buildpulse/ai-reservation-policy";
 import {boundedInteger,budgetCountPermits,tokenBudgetPermits,effectiveAiPrivacy,safeNonnegativeInteger} from "@/lib/buildpulse/ai-budget-policy";
 import {createAdminClient} from "@/lib/supabase/admin";
@@ -78,8 +79,14 @@ async function recordUsage(task:BuildPulseAiTask,p:Provider,model:string,status:
  await recordSovraEngineering(task,p,model,status,durationMs,attempt,{input_tokens:u.input,output_tokens:u.output,total_tokens:u.total},error,promptKey,promptVersion);
 }
 async function callOpenAiLike(base:string,key:string|undefined,model:string,provider:string,r:BuildPulseAiRequest):Promise<BuildPulseAiResult>{
- const timeout=boundedInteger(env("BUILDPULSE_AI_TIMEOUT_MS"),30000,5000,120000);const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),timeout);
- try{const res=await fetch(base.replace(/\/$/,"")+"/chat/completions",{method:"POST",signal:controller.signal,headers:{"content-type":"application/json",...(key?{authorization:`Bearer ${key}`}:{})},body:JSON.stringify({model,messages:[{role:"system",content:r.system},{role:"user",content:r.input}],temperature:r.temperature??0.2,max_tokens:requestOutputLimit(r.maxOutputTokens)})});if(!res.ok)throw new Error(`AI provider error ${res.status}`);const data=await res.json();const text=data.choices?.[0]?.message?.content??"";if(typeof text!=="string"||!text.trim())throw new Error("AI provider returned empty output");return{provider,model,text,usage:data.usage}}finally{clearTimeout(timer)}
+ const timeout=boundedInteger(env("BUILDPULSE_AI_TIMEOUT_MS"),30000,5000,120000);
+ const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),timeout);
+ try{
+  const res=await fetch(base+"/chat/completions",{method:"POST",signal:controller.signal,redirect:"error",cache:"no-store",headers:{"content-type":"application/json",...(key?{authorization:"Bearer "+key}:{})},body:JSON.stringify({model,messages:[{role:"system",content:r.system},{role:"user",content:r.input}],temperature:r.temperature??0.2,max_tokens:requestOutputLimit(r.maxOutputTokens)})});
+  if(!res.ok){await res.body?.cancel().catch(()=>{});throw new Error("AI provider error "+res.status)}
+  const result=parseProviderAnswer(await boundedProviderJson(res));
+  return {provider,model,text:result.text,usage:result.usage};
+ }finally{clearTimeout(timer)}
 }
 export async function runBuildPulseAi(r:BuildPulseAiRequest):Promise<BuildPulseAiResult>{
  let promptVersion:number|undefined; if(r.promptKey){const db=createAdminClient();if(!db)throw new Error("BuildPulse AI prompt registry unavailable");const {data:p,error}=await db.from("buildpulse_ai_prompt_versions").select("version,task,system_prompt,source_grounding_required").eq("prompt_key",r.promptKey).eq("status","active").maybeSingle();if(error||!p)throw new Error("BuildPulse AI active prompt unavailable for "+r.promptKey);if(p.task!==r.task)throw new Error("BuildPulse AI prompt task mismatch");r={...r,system:p.system_prompt};promptVersion=p.version}
@@ -92,12 +99,13 @@ export async function runBuildPulseAi(r:BuildPulseAiRequest):Promise<BuildPulseA
   const key=p==="local"?env("BUILDPULSE_LOCAL_AI_API_KEY"):p==="nvidia"?env("NVIDIA_NIM_API_KEY")||env("NVIDIA_API_KEY"):env("OPENAI_API_KEY");
   const model=p==="local"?env("BUILDPULSE_LOCAL_AI_MODEL"):p==="nvidia"?env("NVIDIA_NIM_MODEL"):env("OPENAI_MODEL");
   // Require an explicitly configured model rather than guessing provider availability.
-  if(!base||!model||(p!=="local"&&!key))continue;
+  const connection=validateProviderConnection(p,{base,key,model},env("BUILDPULSE_LOCAL_AI_ALLOWED_HOSTS"));
+  if(!connection)continue;
   for(let attempt=0;attempt<=retries;attempt++){
    const reservationId=await reserveAttempt(r.task,p,r);
    const started=Date.now();let out:BuildPulseAiResult|undefined;
    try{
-    out=await callOpenAiLike(base,key,model,p,r);
+    out=await callOpenAiLike(connection.base,connection.key,connection.model,p,r);
    }catch(e){
     const message=e instanceof Error?e.message:"failed";
     const code=/^AI provider error [1-5][0-9]{2}$/.test(message)?message:e instanceof Error&&e.name==="AbortError"?"provider_timeout":"provider_request_failed";
