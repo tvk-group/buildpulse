@@ -1,0 +1,59 @@
+name: BuildPulse isolated application qualification
+on:
+  push:
+    branches: [work/aws-migration-full-edition]
+    paths:
+      - 'src/**'
+      - 'scripts/**'
+      - 'package.json'
+      - 'package-lock.json'
+      - 'next.config.ts'
+      - '.github/workflows/isolated-app.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: buildpulse-isolated-app-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  application:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      CI: 'true'
+      NEXT_TELEMETRY_DISABLED: '1'
+      NPM_CONFIG_REGISTRY: https://registry.npmjs.org/
+      NPM_CONFIG_IGNORE_SCRIPTS: 'true'
+      BUILDPULSE_BACKEND_PROVIDER: supabase
+      NEXT_PUBLIC_BUILDPULSE_BACKEND_PROVIDER: supabase
+      NEXT_PUBLIC_SUPABASE_URL: https://buildpulse-fixture.invalid
+      NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: sb_publishable_fixture_only
+      BUILDPULSE_REPORTING_QUEUE: '0'
+      BUILDPULSE_VERSIONED_TRANSLATION_QUEUE: '0'
+      BUILDPULSE_CORRECTED_ARTICLE_HISTORY: '0'
+      BUILDPULSE_AUTO_PUBLISH_TRANSLATIONS: '0'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Validate fixture configuration
+        run: |
+          node scripts/check-container-build-env.mjs
+          node scripts/check-lockfile.mjs
+      - name: Install locked dependencies without lifecycle hooks
+        id: dependencies
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Offline migration regression suite
+        if: ${{ !cancelled() && steps.dependencies.outcome == 'success' }}
+        run: npm run test:offline-migration
+      - name: Full TypeScript check
+        if: ${{ !cancelled() && steps.dependencies.outcome == 'success' }}
+        run: npm run typecheck
+      - name: Standalone application build
+        if: ${{ !cancelled() && steps.dependencies.outcome == 'success' }}
+        env:
+          BUILDPULSE_CONTAINER_BUILD: '1'
+        run: npm run build
