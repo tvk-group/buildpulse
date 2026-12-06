@@ -11,7 +11,7 @@ export async function processReportingJob(db:Db){
  async function settle(code:string,disposition:"retry"|"dead"|"skipped"|"superseded"){
   const r=await db.rpc("bp_reporting_settle",{p_job:job.job_id,p_token:job.lease_token,p_code:code,p_disposition:disposition});
   if(r.error||r.data!==true)return {kind:"unconfirmed_failure",jobId:job.job_id,code};
-  return {kind:disposition==="retry"?"retry_recorded":disposition,jobId:job.job_id,code};
+  return {kind:disposition==="retry"?(job.attempt>=5?"dead":"retry_recorded"):disposition,jobId:job.job_id,code};
  }
  async function renew(){
   const r=await db.rpc("bp_reporting_renew",{p_job:job.job_id,p_token:job.lease_token});
