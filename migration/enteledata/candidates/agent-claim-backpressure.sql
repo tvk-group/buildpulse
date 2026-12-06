@@ -1,5 +1,5 @@
 -- REVIEW CANDIDATE ONLY. Do not apply to production or include in automatic migrations.
--- Policy proposal: one unresolved proposal/run per draft agent, with low-risk jobs unaffected.
+-- Policy proposal: all agents stop new claims while unresolved work exists.
 -- This preserves existing claim tokens and cadence behavior. Verify in isolated PostgreSQL
 -- with the restored production schema, extension parity, grants, and concurrent workers first.
 -- Existing approved-but-unexecuted and pending records must not be deleted to unblock an agent.
@@ -7,7 +7,7 @@ BEGIN;
 CREATE OR REPLACE FUNCTION public.buildpulse_claim_due_agent_schedules(p_limit integer DEFAULT 30)
  RETURNS TABLE(schedule_id uuid, agent_code text, input_template text, claim_token uuid)
  LANGUAGE plpgsql
- SECURITY DEFINER
+ SECURITY INVOKER
  SET search_path TO pg_catalog, public
 AS $function$
 BEGIN
@@ -32,19 +32,15 @@ BEGIN
       ORDER BY coalesce(first_due.next_run_at,now()), first_due.id
       LIMIT 1
     )
-    AND (
-      a.autonomy_level='execute_low_risk' OR (
-        a.autonomy_level IN ('draft','approval_required')
-        AND NOT EXISTS (
-          SELECT 1 FROM public.buildpulse_agent_runs r
-          WHERE r.agent_id=a.id AND r.status IN ('running','awaiting_approval','approved')
-        )
-        AND NOT EXISTS (
-          SELECT 1 FROM public.buildpulse_agent_runs r
-          JOIN public.buildpulse_agent_approvals p ON p.run_id=r.id
-          WHERE r.agent_id=a.id AND p.state='pending'
-        )
-      )
+    AND a.autonomy_level IN ('draft','approval_required','execute_low_risk')
+    AND NOT EXISTS (
+      SELECT 1 FROM public.buildpulse_agent_runs r
+      WHERE r.agent_id=a.id AND r.status IN ('running','awaiting_approval','approved')
+    )
+    AND NOT EXISTS (
+      SELECT 1 FROM public.buildpulse_agent_runs r
+      JOIN public.buildpulse_agent_approvals p ON p.run_id=r.id
+      WHERE r.agent_id=a.id AND p.state='pending'
     )
   ORDER BY coalesce(s.next_run_at,now()),s.id
   FOR UPDATE OF s,a SKIP LOCKED
