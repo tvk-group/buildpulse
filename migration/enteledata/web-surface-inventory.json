@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "sourceRevision": "d36194a2eb25c596d1ba1360709477cd5a0a68b3",
+  "sourceRevision": "3d159b91ebb0a29a35730441a31dbb6e1101f39e",
   "scope": "Source inventory, not runtime verification",
   "pages": [
     {
@@ -326,6 +326,10 @@
     {
       "route": "/workforce/affiliate-fraud",
       "path": "src/app/workforce/affiliate-fraud/page.tsx"
+    },
+    {
+      "route": "/workforce/agent-review",
+      "path": "src/app/workforce/agent-review/page.tsx"
     },
     {
       "route": "/workforce/control",
