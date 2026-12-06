@@ -7,7 +7,7 @@ RETURNS jsonb LANGUAGE sql STABLE SECURITY INVOKER SET search_path=pg_catalog,pu
  'verified_at',s.verified_at,'verified_by',s.verified_by,'canonical_source_url',s.canonical_source_url,'corrected_at',s.corrected_at),
  'prior',CASE WHEN a.id IS NULL THEN NULL ELSE jsonb_build_object('id',a.id,'generation_state',a.generation_state,
  'generated_by',a.generated_by,'published_at',a.published_at,'reviewed_at',a.reviewed_at,'updated_at',a.updated_at) END,
- 'history_enabled',p_history)
+ 'history_enabled',coalesce(p_history AND a.generation_state='published',false))
  FROM public.buildpulse_stories s
  LEFT JOIN public.buildpulse_story_articles a ON a.story_id=s.id
  WHERE s.id=p_story AND s.verification_state='verified' AND s.publication_state IN ('active','corrected')
@@ -38,7 +38,7 @@ BEGIN
   snap:=public.bp_reporting_snapshot(r.id,coalesce(p_history,false));
   IF snap IS NOT NULL THEN
    INSERT INTO public.buildpulse_reporting_jobs(story_id,snapshot_key,history_enabled)
-   VALUES(r.id,public.bp_reporting_key(snap),coalesce(p_history,false)) ON CONFLICT(story_id,snapshot_key) DO NOTHING;
+   VALUES(r.id,public.bp_reporting_key(snap),(snap->>'history_enabled')::boolean) ON CONFLICT(story_id,snapshot_key) DO NOTHING;
    GET DIAGNOSTICS n=ROW_COUNT;added:=added+n;
   END IF;
  END LOOP;
