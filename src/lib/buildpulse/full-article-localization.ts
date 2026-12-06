@@ -2,9 +2,9 @@ import {literalNumbersPreserved,translationReviewPassed,automaticTranslationRele
 import {createAdminClient} from "@/lib/supabase/admin";
 import {runBuildPulseAi} from "@/lib/buildpulse/ai-gateway";
 import {articleLocale,articleSegments,translationBatches,validateTranslationBatch,assembleArticleTranslation,isPublicArticle,type Segment} from "@/lib/buildpulse/article-translation-policy";
-import {articleRevision} from "@/lib/buildpulse/article-revision";
+import {articleRevision,releasedArticleMatchesSource} from "@/lib/buildpulse/article-revision";
 
-const articleColumns="id,headline,dek,body_markdown,key_facts,why_it_matters,context,generation_state,published_at";
+const articleColumns="id,headline,dek,body_markdown,key_facts,why_it_matters,context,generation_state,published_at,generated_by,evidence";
 const storyColumns="id,verified_at,verified_by,canonical_source_url,corrected_at,publication_state,verification_state";
 const strip=(s:string)=>s.trim().replace(/^\x60\x60\x60(?:json)?\s*/i,"").replace(/\x60\x60\x60$/,"").trim();
 type Db=NonNullable<ReturnType<typeof createAdminClient>>;
@@ -15,7 +15,7 @@ export async function publishedArticleInput(db:Db,storyId:string){
  ]);
  if(storyResult.error||articleResult.error)throw new Error("article_lookup_failed");
  const s=storyResult.data,a=articleResult.data;
- if(!s||s.verification_state!=="verified"||!s.verified_at||!s.verified_by||!s.canonical_source_url||!["active","corrected"].includes(s.publication_state)||!a||!isPublicArticle(a))throw new Error("article_not_published");
+ if(!s||s.verification_state!=="verified"||!s.verified_at||!s.verified_by||!s.canonical_source_url||!["active","corrected"].includes(s.publication_state)||!a||!isPublicArticle(a)||!releasedArticleMatchesSource(a,s))throw new Error("article_not_published");
  return {story:s,article:a,revision:articleRevision(a,s)};
 }
 export async function draftFullArticleLocalization(storyId:string,locale:string){
