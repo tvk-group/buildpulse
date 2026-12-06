@@ -1,0 +1,13 @@
+import {test} from "node:test";
+import assert from "node:assert/strict";
+import {validateContainerBuildEnv} from "./check-container-build-env.mjs";
+const valid={NEXT_PUBLIC_SUPABASE_URL:"https://example.com",NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY:"sb_publishable_fixture"};
+test("explicit HTTPS and public key pass",()=>assert.deepEqual(validateContainerBuildEnv(valid),[]));
+test("no implicit defaults",()=>assert.equal(validateContainerBuildEnv({}).length,2));
+test("insecure origin rejected",()=>assert.equal(validateContainerBuildEnv({...valid,NEXT_PUBLIC_SUPABASE_URL:"http://example.com"}).length,1));
+test("credential-bearing origin rejected",()=>assert.equal(validateContainerBuildEnv({...valid,NEXT_PUBLIC_SUPABASE_URL:"https://a:b@example.com"}).length,1));
+test("origin path rejected",()=>assert.equal(validateContainerBuildEnv({...valid,NEXT_PUBLIC_SUPABASE_URL:"https://example.com/rest/v1"}).length,1));
+test("origin query rejected",()=>assert.equal(validateContainerBuildEnv({...valid,NEXT_PUBLIC_SUPABASE_URL:"https://example.com?q=x"}).length,1));
+test("nonpublishable key rejected",()=>assert.equal(validateContainerBuildEnv({...valid,NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY:"not_a_public_key"}).length,1));
+test("runtime credential rejected without printing value",()=>{const r=validateContainerBuildEnv({...valid,CRON_SECRET:"fixture-value"});assert.equal(r.length,1);assert.ok(!r[0].includes("fixture-value"));});
+test("public secret configuration rejected",()=>assert.equal(validateContainerBuildEnv({...valid,NEXT_PUBLIC_PRIVATE_KEY:"fixture"}).length,1));
