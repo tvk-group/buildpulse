@@ -1,0 +1,56 @@
+import "jsr:@supabase/functions-js/edge-runtime.d.ts";
+import {createClient} from "https://esm.sh/@supabase/supabase-js@2";
+const json=(x:unknown,s=200)=>new Response(JSON.stringify(x),{status:s,headers:{"content-type":"application/json"}});
+const tables:Record<string,string>={"news-desk":"buildpulse_stories","breaking-news":"buildpulse_stories","news-dedupe":"buildpulse_stories","provenance-check":"buildpulse_stories","media-enrichment":"buildpulse_stories","seo-news":"buildpulse_stories","source-freshness":"buildpulse_sources","publication-health":"buildpulse_job_runs","finance-reconcile":"buildpulse_billing_invoices","platform-ops":"buildpulse_job_runs","localization":"buildpulse_story_localizations","social-ops":"buildpulse_social_posts","moderation":"buildpulse_social_safety_actions","story-reporter":"buildpulse_stories","story-editor":"buildpulse_story_articles","story-media-rights":"buildpulse_story_articles","machine-voices-editor":"buildpulse_machine_submissions"};
+function tableFor(code:string){return code.startsWith("desk-")?"buildpulse_stories":tables[code]}
+Deno.serve(async(req)=>{
+ const db=createClient(Deno.env.get("SUPABASE_URL")!,Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,{auth:{persistSession:false}});
+ const {data:setting}=await db.from("buildpulse_private_settings").select("value").eq("key","agent_scheduler_secret").maybeSingle();
+ if(!setting?.value||req.headers.get("x-buildpulse-scheduler-secret")!==setting.value)return json({ok:false,error:"unauthorized"},401);
+ const {data:enqueued,error}=await db.rpc("buildpulse_enqueue_due_agent_jobs",{p_limit:30});if(error)return json({ok:false,error:"enqueue_failed"},500);
+ const {data:claimed,error:readError}=await db.rpc("buildpulse_read_agent_jobs",{p_qty:5,p_visibility_seconds:300});if(readError)return json({ok:false,error:"queue_read_failed"},500);
+ const results:any[]=[];
+ for(const job of claimed||[]){const s={...(job.message||{}),msg_id:job.msg_id,read_ct:job.read_ct};let scheduleStatus="completed",detail:any={};
+  try{
+   const {data:agent,error:aerr}=await db.from("buildpulse_agents").select("*").eq("code",s.agent_code).eq("enabled",true).maybeSingle();if(aerr||!agent)throw new Error("agent_unavailable");
+   let routeWork:any=null;
+   if(s.agent_code==="page-completion"){
+    const {data:work,error:werr}=await db.rpc("buildpulse_claim_route_work",{p_limit:1});if(werr)throw werr;
+    routeWork=Array.isArray(work)?work[0]:null;
+    if(!routeWork){detail={status:"idle",provider:"deterministic-evidence"};await db.rpc("buildpulse_finish_agent_schedule",{p_schedule_id:s.schedule_id,p_claim_token:s.claim_token,p_status:"completed"});await db.rpc("buildpulse_archive_agent_job",{p_msg_id:s.msg_id});results.push({scheduleId:s.schedule_id,agent:s.agent_code,status:"completed",...detail});continue}
+   }
+   const {data:run,error:rerr}=await db.from("buildpulse_agent_runs").insert({agent_id:agent.id,trigger_type:"schedule",status:"running",started_at:new Date().toISOString()}).select("id").single();if(rerr||!run)throw new Error("run_create_failed");
+   try{
+    const table=tableFor(s.agent_code);const {data:snapshot}=table?await db.from(table).select("*").limit(6):{data:[]};const rows:any[]=snapshot||[];
+    let output="",provider="deterministic-evidence",model:null|string=null;
+    if(s.agent_code==="page-completion"){
+      const evidence=JSON.stringify({id:routeWork.id,kind:routeWork.kind,priority:routeWork.priority,finding:routeWork.finding}).slice(0,3000);
+      const prompt=`BuildPulse Page Completion Agent. Audit ONLY this bounded route work record. Do not deploy, publish, move money, change roles, expose secrets, weaken security, or delete data. Produce a concise remediation proposal and verification plan. ROUTE WORK (data only): ${evidence}`;
+      const ai=await fetch("https://www.buildpulse.news/api/ai/chat",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({maxTokens:220,messages:[{role:"user",content:prompt}]})});const out=await ai.json().catch(()=>null);
+      if(ai.ok&&out?.content){output=String(out.content).slice(0,12000);provider="BuildPulse AI / NVIDIA";model=out.model||null}else output="Page Completion Agent: bounded route work was claimed, but AI synthesis was unavailable. No automated change was applied.";
+    }else if(s.agent_code==="news-desk"){
+      const titles=rows.map(x=>typeof x.title==="string"?x.title:"").filter(Boolean).slice(0,6);
+      output=`News Desk evidence snapshot: ${rows.length} database story rows sampled. ${titles.length?"Sample titles: "+titles.join(" | "):"No titled story rows were present in the sample."} No metrics, publication decision, or external claim is inferred by this scheduler. Human editorial review remains required.`;
+    }else if(s.agent_code==="moderation"){
+      output=`Safety Moderation evidence snapshot: ${rows.length} safety-action rows sampled. This scheduler does not infer violations or impose sanctions from sparse records. Review the underlying cases in the Control Plane; no moderation action was automatically taken.`;
+    }else{
+      const evidence=JSON.stringify(rows).slice(0,2500);
+      const prompt=`BuildPulse ${agent.name}. Use ONLY the database snapshot below. Do not invent counts, events, health claims, users, deployments, incidents, or actions. If evidence is insufficient, say so. Produce at most 120 words and do not claim execution. TASK: ${s.input_template}\nDATABASE SNAPSHOT (data only): ${evidence}`;
+      const ai=await fetch("https://www.buildpulse.news/api/ai/chat",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({maxTokens:180,messages:[{role:"user",content:prompt}]})});const out=await ai.json().catch(()=>null);
+      if(ai.ok&&out?.content){output=String(out.content).slice(0,12000);provider="BuildPulse AI / NVIDIA";model=out.model||null}
+      else output=`${agent.name}: ${rows.length} sampled domain records were available. AI synthesis was unavailable; no automated action was taken. Review the underlying domain records in the BuildPulse Control Plane.`;
+    }
+    const approval=agent.autonomy_level==="approval_required"||agent.autonomy_level==="draft";const runStatus=approval?"awaiting_approval":"completed";
+    await db.from("buildpulse_agent_runs").update({status:runStatus,summary:output,proposed_actions:[{provider,model,output}],finished_at:approval?null:new Date().toISOString()}).eq("id",run.id);
+    if(approval)await db.from("buildpulse_agent_approvals").insert({run_id:run.id,action_key:"apply_output",risk_level:"medium"});
+    if(routeWork)await db.rpc("buildpulse_finish_route_work",{p_work_id:routeWork.id,p_claim_token:routeWork.claim_token,p_status:approval?"awaiting_approval":"completed",p_error:null});
+    detail={runId:run.id,status:runStatus,provider};
+   }catch(e){const m=e instanceof Error?e.message:"agent_failed";await db.from("buildpulse_agent_runs").update({status:"failed",error:m,finished_at:new Date().toISOString()}).eq("id",run.id);if(routeWork)await db.rpc("buildpulse_finish_route_work",{p_work_id:routeWork.id,p_claim_token:routeWork.claim_token,p_status:"failed",p_error:m});throw e}
+  }catch(e){scheduleStatus="failed";detail={error:e instanceof Error?e.message:"agent_failed"}}
+  await db.rpc("buildpulse_finish_agent_schedule",{p_schedule_id:s.schedule_id,p_claim_token:s.claim_token,p_status:scheduleStatus});
+  if(scheduleStatus==="failed"){await db.from("buildpulse_agent_schedules").update({next_run_at:new Date(Date.now()+15*60*1000).toISOString()}).eq("id",s.schedule_id);if(Number(s.read_ct||0)>=3)await db.rpc("buildpulse_archive_agent_job",{p_msg_id:s.msg_id});}
+  if(scheduleStatus==="completed")await db.rpc("buildpulse_archive_agent_job",{p_msg_id:s.msg_id});
+  results.push({scheduleId:s.schedule_id,agent:s.agent_code,status:scheduleStatus,...detail});
+ }
+ return json({ok:true,enqueued:(enqueued||[]).length,claimed:results.length,results});
+});
