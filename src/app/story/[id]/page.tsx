@@ -1,3 +1,4 @@
+import {approvedFullTranslation} from "@/lib/buildpulse/translation-public-policy";
 import {cookies} from "next/headers";
 import {articleLocale,ARTICLE_LOCALES,isPublicArticle,safeArticleHero} from "@/lib/buildpulse/article-translation-policy";
 import {articleRevision,releasedArticleMatchesSource} from "@/lib/buildpulse/article-revision";
@@ -15,17 +16,23 @@ export default async function StoryPage({params,searchParams}:{params:Promise<{i
  if(!s)notFound();
  const [{data:source},{data:original}]=await Promise.all([
   db.from("buildpulse_sources").select("name,base_url").eq("id",s.source_id).maybeSingle(),
-  db.from("buildpulse_story_articles").select("headline,dek,body_markdown,key_facts,why_it_matters,context,evidence,hero_image_url,hero_image_attribution,hero_image_rights_status,generation_state,published_at,generated_by").eq("story_id",id).eq("generation_state","published").not("published_at","is",null).lte("published_at",new Date().toISOString()).order("published_at",{ascending:false,nullsFirst:false}).limit(1).maybeSingle()
+  db.from("buildpulse_story_articles").select("id,headline,dek,body_markdown,key_facts,why_it_matters,context,evidence,hero_image_url,hero_image_attribution,hero_image_rights_status,generation_state,published_at,generated_by").eq("story_id",id).eq("generation_state","published").not("published_at","is",null).lte("published_at",new Date().toISOString()).order("published_at",{ascending:false,nullsFirst:false}).limit(1).maybeSingle()
  ]);
  let article=original&&isPublicArticle(original)&&releasedArticleMatchesSource(original,s)?original:null;
- let translated=false;
+ let translated=false;let releaseMode:string|null=null;
  if(article&&requested&&query.lang!=="original"){
   try{
    const revision=articleRevision(article,s);
+   if(process.env.BUILDPULSE_VERSIONED_TRANSLATION_QUEUE==="1"){
+    const version=await db.from("buildpulse_full_translation_versions").select("story_id,article_id,locale,article_revision,release_state,payload,release_mode,reviewed_at").eq("story_id",id).eq("article_id",article.id).eq("locale",requested).eq("article_revision",revision).eq("release_state","approved").maybeSingle();
+    const full=version.error?null:approvedFullTranslation(version.data,{storyId:id,articleId:article.id,locale:requested,revision});
+    if(full){article={...article,headline:full.title,dek:full.summary,body_markdown:full.body_text,key_facts:full.key_facts,why_it_matters:full.why_it_matters,context:full.context};translated=true;releaseMode=full.release_mode;}
+   }else{
    const {data:loc}=await db.from("buildpulse_story_localizations").select("title,summary,body_text,provenance").eq("story_id",id).eq("locale",requested).eq("translation_state","approved").maybeSingle();
    const p=loc?.provenance;
    if(loc?.title&&loc.body_text?.trim()&&p?.article_revision===revision&&p?.coverage==="full_article_v1"){
     article={...article,headline:loc.title,dek:loc.summary,body_markdown:loc.body_text,key_facts:Array.isArray(p.key_facts)?p.key_facts:[],why_it_matters:typeof p.why_it_matters==="string"?p.why_it_matters:null,context:typeof p.context==="string"?p.context:null};translated=true;
+   }
    }
   }catch{/* Unsupported or stale translations never replace the published original. */}
  }
@@ -39,7 +46,7 @@ export default async function StoryPage({params,searchParams}:{params:Promise<{i
   <p className="mt-6 max-w-3xl text-xl leading-8 text-[#53606b]">{article?.dek||s.summary}</p>
   <div className="mt-5 text-xs font-bold uppercase tracking-widest text-[#65717c]">{s.published_at?<LocalizedDate value={s.published_at}/>:null} · Source evidence: {source?.name||"Verified source"}</div>
   {hero?<figure className="mt-10"><img src={hero} alt="" className="max-h-[620px] w-full rounded-2xl object-cover" referrerPolicy="no-referrer"/>{article?.hero_image_attribution?<figcaption className="mt-2 text-xs text-[#65717c]">{article.hero_image_attribution}</figcaption>:null}</figure>:null}
-  {article?<article lang={translated?requested??undefined:undefined} dir={translated&&requested==="ar"?"rtl":undefined} className="mt-10"><div className="mb-8 rounded-2xl border border-[#0b6b63]/20 bg-[#eef4f1] p-5 text-sm leading-6 text-[#35514d]"><strong>{translated?"BuildPulse translated report.":"BuildPulse original report."}</strong> This is an original BuildPulse rendering of the verified source record. The primary source remains linked below for provenance.</div>
+  {article?<article lang={translated?requested??undefined:undefined} dir={translated&&requested==="ar"?"rtl":undefined} className="mt-10"><div className="mb-8 rounded-2xl border border-[#0b6b63]/20 bg-[#eef4f1] p-5 text-sm leading-6 text-[#35514d]"><strong>{translated?(releaseMode==="automated_machine_translation"?"BuildPulse machine-translated report.":"BuildPulse translated report."):"BuildPulse original report."}</strong> This is an original BuildPulse rendering of the verified source record. The primary source remains linked below for provenance.</div>
    {facts.length?<section className="border-y border-black/15 py-7"><h2 className="text-xl font-black">Key facts</h2><ul className="mt-4 space-y-3">{facts.map((x:any,i:number)=><li key={i} className="text-base leading-7">• {typeof x==="string"?x:x?.text||JSON.stringify(x)}</li>)}</ul></section>:null}
    <div className="mt-9 space-y-6 text-lg leading-8">{paragraphs.map((p:string,i:number)=><p key={i}>{p}</p>)}</div>
    {article.why_it_matters?<section className="mt-10 rounded-2xl bg-[#eef4f1] p-7"><h2 className="text-2xl font-black">Why it matters</h2><p className="mt-4 text-lg leading-8">{article.why_it_matters}</p></section>:null}
