@@ -1,3 +1,4 @@
+import {publishedArticleInput} from "@/lib/buildpulse/full-article-localization";
 import {validateEditorialReview} from "@/lib/buildpulse/editorial-review-policy";
 import {NextRequest,NextResponse} from "next/server";
 import {createAdminClient} from "@/lib/supabase/admin";
@@ -17,7 +18,8 @@ export async function GET(req:NextRequest){
   const row=await db.from("buildpulse_full_translation_versions").select("job_id,story_id,article_id,locale,article_revision,release_state,payload,release_mode,created_at").eq("job_id",id).maybeSingle();
   if(row.error)return reply({ok:false,error:"version_lookup_failed"},503);
   if(!row.data)return reply({ok:false,error:"not_found"},404);
-  return reply({ok:true,version:row.data});
+  if(row.data.release_state!=="review")return reply({ok:false,error:"version_not_reviewable"},409);
+  try{const source=await publishedArticleInput(db,row.data.story_id);if(source.revision!==row.data.article_revision||source.article.id!==row.data.article_id)return reply({ok:false,error:"source_revision_changed"},409);const {headline,dek,body_markdown,key_facts,why_it_matters,context}=source.article;return reply({ok:true,version:row.data,original:{headline,dek,body_markdown,key_facts,why_it_matters,context}})}catch{return reply({ok:false,error:"source_article_unavailable"},409)}
  }
  const pending=await db.from("buildpulse_full_translation_versions").select("job_id,story_id,locale,article_revision,created_at").eq("release_state","review").order("created_at",{ascending:true}).order("job_id",{ascending:true}).limit(50);
  return pending.error?reply({ok:false,error:"review_inventory_failed"},503):reply({ok:true,versions:pending.data??[]});
