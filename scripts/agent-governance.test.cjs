@@ -1,0 +1,33 @@
+const {test}=require('node:test');
+const assert=require('node:assert/strict');
+const path=require('node:path');
+const dist=process.env.BUILDPULSE_AGENT_TEST_DIST;if(!dist)throw Error('Use agent governance runner');
+const {selectReadOnlyAgentAction,readOnlyAgentAction,exactMetricCounts,confirmedCount,summarizeReadOnlyEvidence}=require(path.join(dist,'read-only-agent-policy.js'));
+const {parseAgentDecision,confirmedAgentDecision,validReviewDetail,staleAgentProposal}=require(path.join(dist,'agent-review-policy.js'));
+const plans=[['platform-ops','health_check'],['publication-health','check_routes'],['source-freshness','inspect_source_health'],['social-ops','summarize'],['news-dedupe','detect_duplicate'],['story-media-rights','inspect_media_metadata']];
+for(const [code,action] of plans){
+ const agent={code,enabled:true,autonomy_level:'execute_low_risk',allowed_actions:[action],blocked_actions:[]};
+ test(code+' admits its exact capability',()=>assert.equal(selectReadOnlyAgentAction(agent),action));
+ test(code+' deny overrides allow',()=>assert.equal(selectReadOnlyAgentAction({...agent,blocked_actions:[action]}),null));
+}
+test('nonexecuting agent cannot access deterministic capability',()=>assert.equal(selectReadOnlyAgentAction({code:'social-ops',enabled:true,autonomy_level:'draft',allowed_actions:['summarize'],blocked_actions:[]}),null));
+test('unknown, object and destructive actions rejected',()=>{for(const a of ['publish','delete',{},null,'constructor'])assert.equal(readOnlyAgentAction(a),null)});
+test('all six action names accepted',()=>{for(const [,a] of plans)assert.equal(readOnlyAgentAction(a),a)});
+test('exact metrics allow zero and ignore extra fields',()=>assert.deepEqual(exactMetricCounts({a:0,b:4,unexpected:'secret'},['a','b']),{a:0,b:4}));
+test('missing and invalid metric values fail closed',()=>{for(const a of [null,undefined,'4',-1,1.2,NaN,Number.MAX_SAFE_INTEGER+1])assert.throws(()=>exactMetricCounts({a},['a']))});
+test('database count errors cannot become evidence',()=>assert.throws(()=>confirmedCount({count:0,error:'failed'})));
+test('observation scope explicitly excludes effects',()=>assert.match(summarizeReadOnlyEvidence('detect_duplicate',{groups:0}),/No external availability, publication, remediation or financial action/));
+const id='10000000-0000-4000-8000-000000000001',runId='10000000-0000-4000-8000-000000000002',revision='a'.repeat(64);
+const input={approvalId:id,revision,decision:'approve',notes:' Reviewed exact proposal '};
+const receipt={kind:'decided',approvalId:id,revision,runId,state:'approved',runState:'approved',executed:false};
+test('decision requires valid exact revision and trims notes',()=>assert.deepEqual(parseAgentDecision(input),{...input,notes:'Reviewed exact proposal'}));
+test('unsupported and missing decisions denied',()=>{for(const decision of ['execute','bulk_approve',undefined])assert.equal(parseAgentDecision({...input,decision}),null)});
+test('invalid IDs, revisions and notes denied',()=>{for(const x of [{approvalId:'bad'},{revision:'bad'},{notes:' '},{notes:'x'.repeat(2001)}])assert.equal(parseAgentDecision({...input,...x}),null)});
+test('approval confirms only unexecuted state',()=>assert.equal(confirmedAgentDecision(receipt,parseAgentDecision(input)),true));
+test('execution claims or missing execution field denied',()=>{for(const executed of [true,undefined,null])assert.equal(confirmedAgentDecision({...receipt,executed},parseAgentDecision(input)),false)});
+test('wrong identity or revision receipt denied',()=>{for(const x of [{approvalId:runId},{revision:'b'.repeat(64)},{runId:'bad'}])assert.equal(confirmedAgentDecision({...receipt,...x},parseAgentDecision(input)),false)});
+test('rejection and expiry must map to exact run states',()=>{assert.equal(confirmedAgentDecision({...receipt,state:'rejected',runState:'rejected'},parseAgentDecision({...input,decision:'reject'})),true);assert.equal(confirmedAgentDecision({...receipt,state:'expired',runState:'cancelled'},parseAgentDecision({...input,decision:'expire'})),true);assert.equal(confirmedAgentDecision({...receipt,state:'expired',runState:'completed'},parseAgentDecision({...input,decision:'expire'})),false)});
+const detail={kind:'reviewable',revision,proposal:{approval_id:id,run_id:runId,approval_state:'pending',run_state:'awaiting_approval',summary:'Proposal',proposed_actions:[],requested_at:'2026-11-01T00:00:00Z'}};
+test('review detail confirms exact pending proposal',()=>assert.equal(validReviewDetail(detail,id),true));
+test('changed state or approval identity refuses review',()=>{for(const x of [{approval_id:runId},{approval_state:'approved'},{run_state:'completed'},{proposed_actions:'text'}])assert.equal(validReviewDetail({...detail,proposal:{...detail.proposal,...x}},id),false)});
+test('expiry requires older than seven days, not exact boundary',()=>{const now=Date.parse('2026-12-06T12:00:00Z');assert.equal(staleAgentProposal('2026-11-29T11:59:59Z',now),true);assert.equal(staleAgentProposal('2026-11-29T12:00:00Z',now),false);assert.equal(staleAgentProposal('bad',now),false)});
