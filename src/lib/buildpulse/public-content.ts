@@ -28,7 +28,7 @@ export async function latestPublicEditions(limit=7):Promise<PublicEdition[]>{
 }
 export type PublicStory={
   id:string;title:string;summary:string|null;canonicalSourceUrl:string;imageUrl?:string|null;publishedAt:string|null;
-  category:string|null;editorialScore:number|null;verifiedAt:string;sourceName:string;sourceLanguage:string|null;publicationState?:"active"|"corrected"|"withheld";correctionNote?:string|null;correctedAt?:string|null;requestedLocale?:string|null;localized?:boolean;localizationState?:string|null;fullArticleReady?:boolean;releaseMode?:"automated_machine_translation"|"human_reviewed"|null;
+  category:string|null;editorialScore:number|null;verifiedAt:string;sourceName:string;sourceLanguage:string|null;publicationState?:"active"|"corrected"|"withheld";correctionNote?:string|null;correctedAt?:string|null;requestedLocale?:string|null;localized?:boolean;localizationState?:string|null;fullArticleReady?:boolean;releaseMode?:"automated_machine_translation"|"human_reviewed"|null;originalTitle?:string;originalSummary?:string|null;
 };
 export async function listVerifiedStories(options:{limit?:number;category?:string;sinceHours?:number;locale?:string}={}):Promise<PublicStory[]>{
   const db=createAdminClient();
@@ -47,7 +47,7 @@ export async function listVerifiedStories(options:{limit?:number;category?:strin
   if(sources.error)throw new Error("news_sources_unavailable");
   const sourceMap=new Map((sources.data??[]).map(s=>[s.id,s]));
   const cards=await hydrateNewsCards(db,rows,options.locale);
-  return cards.map(s=>({id:s.id,title:s.title,summary:s.summary,imageUrl:s.imageUrl,fullArticleReady:s.fullArticleReady,requestedLocale:s.requestedLocale,localized:s.localized,localizationState:s.localizationState,releaseMode:s.releaseMode,canonicalSourceUrl:s.canonical_source_url,publishedAt:s.published_at,category:s.category,editorialScore:s.editorial_score??null,verifiedAt:s.verified_at,sourceName:sourceMap.get(s.source_id)?.name??"Source",sourceLanguage:sourceMap.get(s.source_id)?.source_language??null,publicationState:s.publication_state,correctionNote:s.correction_note??null,correctedAt:s.corrected_at??null}));
+  return cards.map(s=>({id:s.id,title:s.title,summary:s.summary,originalTitle:s.originalTitle,originalSummary:s.originalSummary,imageUrl:s.imageUrl,fullArticleReady:s.fullArticleReady,requestedLocale:s.requestedLocale,localized:s.localized,localizationState:s.localizationState,releaseMode:s.releaseMode,canonicalSourceUrl:s.canonical_source_url,publishedAt:s.published_at,category:s.category,editorialScore:s.editorial_score??null,verifiedAt:s.verified_at,sourceName:sourceMap.get(s.source_id)?.name??"Source",sourceLanguage:sourceMap.get(s.source_id)?.source_language??null,publicationState:s.publication_state,correctionNote:s.correction_note??null,correctedAt:s.corrected_at??null}));
 }
 export async function getPublicEdition(slug:string):Promise<PublicEdition|null>{
   const data=await runtime({action:"get",slug});
