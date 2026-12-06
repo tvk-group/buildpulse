@@ -1,19 +1,19 @@
 import {NextRequest,NextResponse} from "next/server";
 import {requireBuildPulseWorkforce} from "@/lib/buildpulse/workforce-auth";
 import {executeBuildPulseAgent} from "@/lib/buildpulse/agent-runtime";
-import type {ReadOnlyAgentAction} from "@/lib/buildpulse/read-only-agent-policy";
-const readOnlyActions=["health_check","check_routes","inspect_source_health"] as const;
+import {readOnlyAgentAction} from "@/lib/buildpulse/read-only-agent-policy";
+export const dynamic="force-dynamic";
+const reply=(body:unknown,status=200)=>NextResponse.json(body,{status,headers:{"Cache-Control":"no-store"}});
 export async function POST(req:NextRequest){
- const auth=await requireBuildPulseWorkforce(["founder","admin","engineering","editorial","finance","moderation"]);
- if(!auth.ok)return NextResponse.json({ok:false,error:auth.reason},{status:auth.reason==="mfa_required"?403:401});
+ const auth=await requireBuildPulseWorkforce(["founder","admin"]);
+ if(!auth.ok)return reply({ok:false,error:auth.reason},403);
+ if(process.env.BUILDPULSE_ATOMIC_AGENT_CONTROL!=="1")return reply({ok:false,error:"atomic_agent_control_not_enabled"},503);
  const body=await req.json().catch(()=>null);
- if(!body||typeof body.agent!=="string"||!/^[-a-z0-9]{1,100}$/.test(body.agent)||typeof body.input!=="string"||body.input.trim().length<1||body.input.length>20000)return NextResponse.json({ok:false,error:"invalid_request"},{status:400});
- let action:ReadOnlyAgentAction|undefined;
- if(body.action!==undefined){
-  if(!readOnlyActions.includes(body.action))return NextResponse.json({ok:false,error:"unsupported_action"},{status:400});
-  if(!auth.roles.some(r=>r==="founder"||r==="admin"||r==="engineering"))return NextResponse.json({ok:false,error:"action_role_required"},{status:403});
-  action=body.action;
- }
- try{return NextResponse.json({ok:true,...await executeBuildPulseAgent(body.agent,body.input,"workforce",auth.userId,action)},{headers:{"Cache-Control":"no-store"}})}
- catch{return NextResponse.json({ok:false,error:"agent_run_failed"},{status:500,headers:{"Cache-Control":"no-store"}})}
+ if(!body||typeof body.agent!=="string"||!/^[-a-z0-9]{1,100}$/.test(body.agent)||typeof body.input!=="string"||body.input.trim().length<1||body.input.length>20000)return reply({ok:false,error:"invalid_request"},400);
+ const action=readOnlyAgentAction(body.action);
+ if(body.action!==undefined&&!action)return reply({ok:false,error:"unsupported_action"},400);
+ try{
+  const out=await executeBuildPulseAgent(body.agent,body.input,"workforce",auth.userId,action??undefined);
+  return reply({ok:out.status!=="blocked",...out},out.status==="blocked"?409:200);
+ }catch{return reply({ok:false,error:"agent_run_failed"},503)}
 }
