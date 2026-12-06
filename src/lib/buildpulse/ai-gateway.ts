@@ -1,3 +1,4 @@
+import {boundedInteger,budgetCountPermits,tokenBudgetPermits,effectiveAiPrivacy,safeNonnegativeInteger} from "@/lib/buildpulse/ai-budget-policy";
 import {createAdminClient} from "@/lib/supabase/admin";
 export type BuildPulseAiTask="news_draft"|"localize"|"summarize"|"moderation_triage"|"finance_reconcile"|"seo"|"ops";
 export type BuildPulseAiRequest={task:BuildPulseAiTask;system:string;input:string;promptKey?:string;maxOutputTokens?:number;temperature?:number};
@@ -21,18 +22,39 @@ const policyDefaults:Record<BuildPulseAiTask,Policy>={
 };
 function enumEnv<T extends string>(key:string,allowed:readonly T[],fallback:T):T{const v=env(key) as T|undefined;return v&&allowed.includes(v)?v:fallback}
 function taskPolicy(task:BuildPulseAiTask):Policy{const key=task.toUpperCase(),d=policyDefaults[task];return{
- privacy:enumEnv("BUILDPULSE_AI_PRIVACY_"+key,["local_only","private_preferred","standard"] as const,d.privacy),
+ privacy:effectiveAiPrivacy(task,enumEnv("BUILDPULSE_AI_PRIVACY_"+key,["local_only","private_preferred","standard"] as const,d.privacy)),
  maxCost:enumEnv("BUILDPULSE_AI_MAX_COST_"+key,["low","medium","high"] as const,d.maxCost),
  maxLatency:enumEnv("BUILDPULSE_AI_MAX_LATENCY_"+key,["low","medium","high"] as const,d.maxLatency)
 }}
 function providerCost(p:Provider):Cost{return enumEnv("BUILDPULSE_AI_PROVIDER_COST_"+p.toUpperCase(),["low","medium","high"] as const,p==="local"?"low":"medium")}
 function providerLatency(p:Provider):Latency{return enumEnv("BUILDPULSE_AI_PROVIDER_LATENCY_"+p.toUpperCase(),["low","medium","high"] as const,p==="local"?"low":"medium")}
 function policyOrder(task:BuildPulseAiTask):Provider[]{const policy=taskPolicy(task),taskKey="BUILDPULSE_AI_PROVIDER_ORDER_"+task.toUpperCase();let configured=providers(env(taskKey)||env("BUILDPULSE_AI_PROVIDER_ORDER")||"local,nvidia,openai");if(!configured.length)configured=["local","nvidia","openai"];if(policy.privacy==="local_only")configured=configured.filter(p=>p==="local");configured=configured.filter(p=>rank[providerCost(p)]<=rank[policy.maxCost]&&rank[providerLatency(p)]<=rank[policy.maxLatency]);if(policy.privacy==="private_preferred")configured=[...configured].sort((a,b)=>Number(a!=="local")-Number(b!=="local"));return configured}
-async function budgetAllowed(task:BuildPulseAiTask){const db=createAdminClient();if(!db)return false;const {data:b}=await db.from("buildpulse_ai_budgets").select("daily_token_limit,daily_request_limit,enabled").eq("task",task).maybeSingle();if(!b)return false;if(!b.enabled)return false;const since=new Date();since.setUTCHours(0,0,0,0);const {data:events}=await db.from("buildpulse_ai_usage_events").select("total_tokens").eq("task",task).eq("status","success").gte("created_at",since.toISOString());const rows=events??[],tokens=rows.reduce((n:any,e:any)=>n+Number(e.total_tokens??0),0);return !(b.daily_request_limit!=null&&rows.length>=b.daily_request_limit)&&!(b.daily_token_limit!=null&&tokens>=Number(b.daily_token_limit))}
+async function budgetAllowed(task:BuildPulseAiTask){
+ const db=createAdminClient();if(!db)return false;
+ const {data:b,error:budgetError}=await db.from("buildpulse_ai_budgets").select("daily_token_limit,daily_request_limit,enabled").eq("task",task).maybeSingle();
+ if(budgetError||!b||b.enabled!==true)return false;
+ const since=new Date();since.setUTCHours(0,0,0,0);const lower=since.toISOString(),upper=new Date().toISOString();
+ const attempt=await db.from("buildpulse_ai_usage_events").select("id",{head:true,count:"exact"}).eq("task",task).gte("created_at",lower).lte("created_at",upper);
+ if(attempt.error||!budgetCountPermits(b.daily_request_limit,attempt.count))return false;
+ if(b.daily_token_limit===null)return true;
+ const totals:unknown[]=[];let expected:number|null=null;const pageSize=500,maxRows=20000;
+ for(let offset=0;offset<maxRows;offset+=pageSize){
+  const page=await db.from("buildpulse_ai_usage_events").select("id,total_tokens",{count:"exact"}).eq("task",task).eq("status","success").gte("created_at",lower).lte("created_at",upper).order("id",{ascending:true}).range(offset,offset+pageSize-1);
+  if(page.error||!page.data)return false;
+  const count=safeNonnegativeInteger(page.count);
+  if(count===null||count>maxRows||(expected!==null&&count!==expected))return false;
+  expected=count;
+  if(page.data.length!==Math.min(pageSize,Math.max(0,expected-offset)))return false;
+  totals.push(...page.data.map(x=>x.total_tokens));
+  if(!tokenBudgetPermits(b.daily_token_limit,totals))return false;
+  if(totals.length===expected)return true;
+ }
+ return false;
+}
 async function recordSovraEngineering(task:BuildPulseAiTask,p:Provider,model:string,status:"success"|"failure",durationMs:number,attempt:number,usage?:Record<string,unknown>,error?:string,promptKey?:string,promptVersion?:number){const endpoint=env("SOVRA_ENGINEERING_ENDPOINT"),secret=env("SOVRA_LEARNING_INGEST_SECRET");if(!endpoint||!secret)return;const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),3500);try{await fetch(endpoint,{method:"POST",signal:controller.signal,headers:{"content-type":"application/json","x-sovra-learning-secret":secret},body:JSON.stringify({source_product:"BuildPulse AI",source_system:"tvk-group/buildpulse",task,provider:p,model,status,duration_ms:durationMs,attempt,usage:usage??{},prompt_key:promptKey??"",prompt_version:promptVersion??null,error_code:error?.slice(0,240)??"",metadata:{relationship:"SOVRA AI is the engineering and intelligence layer behind BuildPulse AI"}}),cache:"no-store"})}catch{}finally{clearTimeout(timer)}}
 async function recordUsage(task:BuildPulseAiTask,p:Provider,model:string,status:"success"|"failure",durationMs:number,attempt:number,usage?:Record<string,unknown>,error?:string,promptKey?:string,promptVersion?:number){const db=createAdminClient();const u:any=usage??{};if(db)await db.from("buildpulse_ai_usage_events").insert({task,provider:p,model,status,input_tokens:u.prompt_tokens??u.input_tokens??null,output_tokens:u.completion_tokens??u.output_tokens??null,total_tokens:u.total_tokens??null,duration_ms:durationMs,attempt,error_code:error?.slice(0,240)??null,prompt_key:promptKey??null,prompt_version:promptVersion??null});await recordSovraEngineering(task,p,model,status,durationMs,attempt,usage,error,promptKey,promptVersion)}
 async function callOpenAiLike(base:string,key:string|undefined,model:string,provider:string,r:BuildPulseAiRequest):Promise<BuildPulseAiResult>{
- const timeout=Math.max(5000,Math.min(120000,Number(env("BUILDPULSE_AI_TIMEOUT_MS")||30000)));const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),timeout);
+ const timeout=boundedInteger(env("BUILDPULSE_AI_TIMEOUT_MS"),30000,5000,120000);const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),timeout);
  try{const res=await fetch(base.replace(/\/$/,"")+"/chat/completions",{method:"POST",signal:controller.signal,headers:{"content-type":"application/json",...(key?{authorization:`Bearer ${key}`}:{})},body:JSON.stringify({model,messages:[{role:"system",content:r.system},{role:"user",content:r.input}],temperature:r.temperature??0.2,max_tokens:Math.max(64,Math.min(4096,r.maxOutputTokens??1200))})});if(!res.ok)throw new Error(`AI provider error ${res.status}`);const data=await res.json();const text=data.choices?.[0]?.message?.content??"";if(!text.trim())throw new Error("AI provider returned empty output");return{provider,model,text,usage:data.usage}}finally{clearTimeout(timer)}
 }
 export async function runBuildPulseAi(r:BuildPulseAiRequest):Promise<BuildPulseAiResult>{
@@ -40,8 +62,8 @@ export async function runBuildPulseAi(r:BuildPulseAiRequest):Promise<BuildPulseA
  if(!(await budgetAllowed(r.task)))throw new Error("BuildPulse AI budget disabled or exhausted for task "+r.task);
  const selected=policyOrder(r.task),policy=taskPolicy(r.task);if(!selected.length)throw new Error("BuildPulse AI routing policy has no eligible provider for task "+r.task);
  console.info("buildpulse_ai_route",{task:r.task,privacy:policy.privacy,maxCost:policy.maxCost,maxLatency:policy.maxLatency,providers:selected});
- const errors:string[]=[];const retries=Math.max(0,Math.min(2,Number(env("BUILDPULSE_AI_RETRIES")||1)));
- for(const p of selected){for(let attempt=0;attempt<=retries;attempt++){const started=Date.now();try{let out:BuildPulseAiResult|undefined;
+ const errors:string[]=[];const retries=boundedInteger(env("BUILDPULSE_AI_RETRIES"),1,0,2);
+ for(const p of selected){for(let attempt=0;attempt<=retries;attempt++){if(!(await budgetAllowed(r.task)))throw new Error("AI budget admission denied");const started=Date.now();try{let out:BuildPulseAiResult|undefined;
   if(p==="local"){const base=env("BUILDPULSE_LOCAL_AI_BASE_URL");if(!base)break;out=await callOpenAiLike(base,env("BUILDPULSE_LOCAL_AI_API_KEY"),env("BUILDPULSE_LOCAL_AI_MODEL")||"local",p,r)}
   if(p==="nvidia"){const key=env("NVIDIA_NIM_API_KEY")||env("NVIDIA_API_KEY");if(!key)break;out=await callOpenAiLike(env("NVIDIA_NIM_BASE_URL")||"https://integrate.api.nvidia.com/v1",key,env("NVIDIA_NIM_MODEL")||"meta/llama-3.1-70b-instruct",p,r)}
   if(p==="openai"){const key=env("OPENAI_API_KEY");if(!key)break;out=await callOpenAiLike(env("OPENAI_BASE_URL")||"https://api.openai.com/v1",key,env("OPENAI_MODEL")||"gpt-5.6-luna",p,r)}
