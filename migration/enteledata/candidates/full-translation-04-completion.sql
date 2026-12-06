@@ -2,7 +2,7 @@
 BEGIN;
 CREATE FUNCTION public.bp_full_translation_complete(p_job uuid,p_token uuid,p_revision text,p_payload jsonb,p_auto_approved boolean)
 RETURNS jsonb LANGUAGE plpgsql SECURITY INVOKER SET search_path=pg_catalog,public AS $$
-DECLARE j public.buildpulse_full_translation_jobs%ROWTYPE; snap jsonb; existing_job uuid;
+DECLARE j public.buildpulse_full_translation_jobs%ROWTYPE; snap jsonb; existing_job uuid; effective_auto boolean; legacy_decision text;
 BEGIN
  SELECT * INTO j FROM public.buildpulse_full_translation_jobs
  WHERE id=p_job AND state='running' AND lease_token=p_token AND lease_until>now() FOR UPDATE;
@@ -28,11 +28,20 @@ BEGIN
   p_payload->'provenance'->'automatic_review_passed' IS DISTINCT FROM 'true'::jsonb
   OR p_payload->'provenance'->>'release_mode' IS DISTINCT FROM 'automated_machine_translation'
  ) THEN RAISE EXCEPTION 'invalid_automatic_release_receipt'; END IF;
+ -- A migration must not bypass a previous human decision on the same article revision.
+ SELECT translation_state INTO legacy_decision FROM public.buildpulse_story_localizations
+ WHERE story_id=j.story_id AND locale=j.locale AND provenance->>'article_revision'=p_revision
+   AND translation_state IN ('approved','rejected') FOR SHARE;
+ effective_auto:=p_auto_approved IS TRUE AND legacy_decision IS NULL;
+ IF p_auto_approved IS TRUE AND NOT effective_auto THEN
+  p_payload:=jsonb_set(p_payload,'{provenance,release_mode}','"human_review_required"'::jsonb);
+  p_payload:=jsonb_set(p_payload,'{provenance,release_blocker}','"prior_legacy_editorial_decision"'::jsonb);
+ END IF;
  INSERT INTO public.buildpulse_full_translation_versions(job_id,story_id,article_id,locale,article_revision,release_state,payload,release_mode,reviewed_at)
  VALUES(j.id,j.story_id,j.article_id,j.locale,p_revision,
- CASE WHEN p_auto_approved IS TRUE THEN 'approved' ELSE 'review' END,
- p_payload,CASE WHEN p_auto_approved IS TRUE THEN 'automated_machine_translation' ELSE 'human_review_required' END,
- CASE WHEN p_auto_approved IS TRUE THEN now() ELSE NULL END)
+ CASE WHEN effective_auto THEN 'approved' ELSE 'review' END,
+ p_payload,CASE WHEN effective_auto THEN 'automated_machine_translation' ELSE 'human_review_required' END,
+ CASE WHEN effective_auto THEN now() ELSE NULL END)
  ON CONFLICT(article_id,article_revision,locale) DO NOTHING;
  SELECT job_id INTO existing_job FROM public.buildpulse_full_translation_versions
  WHERE article_id=j.article_id AND article_revision=p_revision AND locale=j.locale;
