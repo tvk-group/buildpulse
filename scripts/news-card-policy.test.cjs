@@ -1,0 +1,14 @@
+const {test}=require('node:test');
+const assert=require('node:assert/strict');
+const {newsCardPresentation,internalStoryHref}=require(process.env.BUILDPULSE_NEWS_TEST_MODULE||'./dist/news-card-policy.js');
+const brief={id:'s',title:'Brief',summary:'Short'};
+const article={headline:'Published report',dek:'Article lead',imageUrl:'https://example.com/image'};
+const translation={title:'Translated title',summary:'Translated lead',release_mode:'human_reviewed'};
+test('brief does not claim complete article or translation',()=>{const p=newsCardPresentation(brief,null,translation,'tr');assert.equal(p.title,'Brief');assert.equal(p.localized,false);assert.equal(p.fullArticleReady,false);assert.equal(p.imageUrl,null)});
+test('published article uses its own headline and summary',()=>{const p=newsCardPresentation(brief,article,null,'de');assert.equal(p.title,article.headline);assert.equal(p.summary,article.dek);assert.equal(p.fullArticleReady,true);assert.equal(p.localized,false)});
+test('approved translation selects both localized fields',()=>{const p=newsCardPresentation(brief,article,translation,'tr');assert.equal(p.title,translation.title);assert.equal(p.summary,translation.summary);assert.equal(p.localizationState,'approved')});
+test('missing translated summary does not mix languages',()=>assert.equal(newsCardPresentation(brief,article,{...translation,summary:null},'tr').summary,null));
+test('machine translation label preserved',()=>assert.equal(newsCardPresentation(brief,article,{...translation,release_mode:'automated_machine_translation'},'tr').releaseMode,'automated_machine_translation'));
+test('internal reader URL keeps locale',()=>assert.equal(internalStoryHref('123','tr'),'/story/123?lang=tr'));
+test('internal reader URL encodes untrusted path and query values',()=>assert.equal(internalStoryHref('../x','a&b'),'/story/..%2Fx?lang=a%26b'));
+test('original reader URL does not require locale',()=>assert.equal(internalStoryHref('123'),'/story/123'));
