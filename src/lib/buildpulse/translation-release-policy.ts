@@ -1,4 +1,4 @@
-import type {Segment} from "./article-translation-policy.ts";
+import type {Segment} from "./article-translation-policy";
 
 // Conservative literal-number comparison: a mismatch routes to human review,
 // rather than guessing whether a locale-specific number conversion is equivalent.
@@ -13,8 +13,9 @@ export function translationReviewPassed(expected:Segment[],response:unknown):boo
  if(!response||typeof response!=="object"||Array.isArray(response))return false;
  const result=response as Record<string,unknown>;
  if(result.verdict!=="pass"||!Array.isArray(result.segments)||result.segments.length!==expected.length)return false;
+ const rows=result.segments;
  return expected.every((s,i)=>{
-  const row=result.segments[i];
+  const row=rows[i];
   return row&&row.id===s.id&&row.faithful===true&&row.complete===true&&row.correct_language===true&&row.no_added_claims===true;
  });
 }
