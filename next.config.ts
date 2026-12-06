@@ -9,6 +9,7 @@ const securityHeaders=[
 
 const nextConfig:NextConfig={
  poweredByHeader:false,
+ ...(process.env.BUILDPULSE_CONTAINER_BUILD==="1"?{output:"standalone" as const}:{}),
  async headers(){return [{source:"/:path*",headers:securityHeaders}]},
 };
 
