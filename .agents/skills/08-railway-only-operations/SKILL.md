@@ -1,12 +1,11 @@
 ---
-name: tvk-railway-only-operations
-description: Railway-exclusive environment, deploy, healthcheck, and rollback management
+name: tvk-cloud-migration-operations
+description: AWS target, transitional Railway, sovereign Git and verified cutover
 ---
-# Railway-only Deployment
-- TVK now deploys EXCLUSIVELY to Railway. Do not trigger or configure deployments outside Railway.
-- Inventory each repo -> Railway project -> environment -> service -> branch -> public domain and healthcheck.
-- Validate Docker/Nixpacks/build/start settings, root directory, environment secrets, watch paths, minimum privileges, staged migrations and rollback.
-- **Watch Paths** can skip docs-only changes; absent paths can cause a deployment. `[skip ci]` is NOT reliable Railway suppression.
-- Following the October 2026 Railway incident, inspect GitHub integration, token rotation, deployment failure history and current running image before application changes.
-- A Git commit is NOT evidence of a healthy Railway deployment. Verify terminal SUCCESS and end-to-end application behavior.
-Official docs: https://docs.railway.com/builds/build-configuration
+# Deployment policy
+- AWS is the target. Railway remains transitional until verified cutover. No new Vercel deployment or configuration.
+- Self-hosted Git is the intended canonical source; GitHub retains synchronized copies. Verify remote identity and revision before writing.
+- Prefer approved TVK ecosystem services when compatible; document interfaces and fallback paths.
+- Build immutable images, use least-privilege IAM and managed secret references, and verify health, migrations, scheduled jobs and rollback before cutover.
+- Do not remove live services, DNS or data until replacement acceptance and explicit cutover approval.
+- Never treat a commit or build as proof of runtime health.
