@@ -3,12 +3,18 @@ WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci
 COPY . .
-RUN npm run build
-RUN npm prune --omit=dev
+# Transitional provider only: these arguments must be public, never privileged credentials.
+ARG NEXT_PUBLIC_SUPABASE_URL
+ARG NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
+ENV BUILDPULSE_CONTAINER_BUILD=1 NEXT_TELEMETRY_DISABLED=1
+RUN node scripts/check-container-build-env.mjs && npm run build
+
 FROM node:22-bookworm-slim AS runtime
 WORKDIR /app
-ENV NODE_ENV=production PORT=3000 HOSTNAME=0.0.0.0
-COPY --from=build --chown=node:node /app /app
+ENV NODE_ENV=production PORT=3000 HOSTNAME=0.0.0.0 NEXT_TELEMETRY_DISABLED=1
+COPY --from=build --chown=node:node /app/.next/standalone ./
+COPY --from=build --chown=node:node /app/.next/static ./.next/static
+COPY --from=build --chown=node:node /app/public ./public
 USER node
 EXPOSE 3000
-CMD ["npm","start","--","--hostname","0.0.0.0"]
+CMD ["node","server.js"]
