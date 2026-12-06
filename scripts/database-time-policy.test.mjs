@@ -24,3 +24,4 @@ test('fraction beyond database precision rejected',()=>assert.equal(databaseInst
 test('invalid and nonstring rejected',()=>{for(const s of [null,undefined,0,{},'now','infinity',' '+a+'Z'])assert.equal(databaseInstant(s),null)});
 test('nullable comparison contract preserved',()=>{assert.equal(sameDatabaseInstant(null,undefined),true);assert.equal(sameDatabaseInstant(null,a+'Z'),false)});
 test('equal malformed strings never pass',()=>assert.equal(sameDatabaseInstant('invalid','invalid'),false));
+test('trailing newline rejected',()=>assert.equal(databaseInstant(a+'Z\n'),null));
