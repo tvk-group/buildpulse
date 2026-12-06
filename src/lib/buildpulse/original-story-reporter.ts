@@ -7,11 +7,13 @@ type Db=NonNullable<ReturnType<typeof createAdminClient>>;
 const storyFields="id,title,summary,verification_state,verified_at,verified_by,canonical_source_url,publication_state,corrected_at";
 const articleFields="id,story_id,headline,dek,body_markdown,key_facts,why_it_matters,context,evidence,generation_state,generated_by,reviewed_at,published_at,updated_at";
 export async function loadReportEvidence(db:Db,storyId:string){
- const [s,e]=await Promise.all([
+ const [s,e,contradictions]=await Promise.all([
   db.from("buildpulse_stories").select(storyFields).eq("id",storyId).maybeSingle(),
-  db.from("buildpulse_story_evidence").select("id,source_url,source_kind,notes").eq("story_id",storyId).order("id",{ascending:true}).limit(100)
+  db.from("buildpulse_story_evidence").select("id,source_url,source_kind,notes").eq("story_id",storyId).order("id",{ascending:true}).limit(100),
+  db.from("buildpulse_story_evidence").select("id",{head:true,count:"exact"}).eq("story_id",storyId).eq("source_kind","contradicting")
  ]);
- if(s.error||e.error||!s.data)throw new Error("report_evidence_lookup_failed");
+ if(s.error||e.error||contradictions.error||contradictions.count===null||!s.data)throw new Error("report_evidence_lookup_failed");
+ if(contradictions.count>0)throw new Error("contradicting_evidence");
  const evidence=reportingEvidence(s.data,e.data??[]);
  const revision=createHash("sha256").update(JSON.stringify({evidence,verifiedAt:s.data.verified_at,correctedAt:s.data.corrected_at??null})).digest("hex");
  return {story:s.data,evidence,revision};
