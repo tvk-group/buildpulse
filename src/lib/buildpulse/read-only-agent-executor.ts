@@ -1,5 +1,5 @@
 import {createAdminClient} from "@/lib/supabase/admin";
-import {confirmedCount,summarizeReadOnlyEvidence,type ReadOnlyAgentAction,type EvidenceCounts} from "@/lib/buildpulse/read-only-agent-policy";
+import {exactMetricCounts,confirmedCount,summarizeReadOnlyEvidence,type ReadOnlyAgentAction,type EvidenceCounts} from "@/lib/buildpulse/read-only-agent-policy";
 type Admin=NonNullable<ReturnType<typeof createAdminClient>>;
 export async function executeReadOnlyAgentAction(db:Admin,action:ReadOnlyAgentAction,now=new Date()){
  const since=new Date(now.getTime()-24*60*60*1000).toISOString();
@@ -28,6 +28,27 @@ export async function executeReadOnlyAgentAction(db:Admin,action:ReadOnlyAgentAc
     db.from("buildpulse_sources").select("id",{head:true,count:"exact"}).eq("enabled",true).lt("last_fetched_at",since)
    ]);
    counts={enabled_sources:confirmedCount(all),never_fetched:confirmedCount(never),last_fetch_older_than_24h:confirmedCount(old)};break;
+  }
+  case "summarize":{
+   const [posts,recent,publicPosts]=await Promise.all([
+    db.from("buildpulse_social_posts").select("id",{head:true,count:"exact"}),
+    db.from("buildpulse_social_posts").select("id",{head:true,count:"exact"}).gte("created_at",since),
+    db.from("buildpulse_social_posts").select("id",{head:true,count:"exact"}).eq("visibility","public").eq("status","published")
+   ]);
+   counts={recorded_posts:confirmedCount(posts),posts_created_last_24h:confirmedCount(recent),public_published_post_rows:confirmedCount(publicPosts)};break;
+  }
+  case "detect_duplicate":{
+   const result=await db.rpc("bp_agent_duplicate_metrics");
+   if(result.error)throw new Error("Duplicate metrics unavailable");
+   counts=exactMetricCounts(result.data,["hashed_story_rows","duplicate_hash_groups","rows_in_duplicate_hash_groups","excess_rows_in_duplicate_hash_groups"]);break;
+  }
+  case "inspect_media_metadata":{
+   const [all,unknown,blocked]=await Promise.all([
+    db.from("buildpulse_story_articles").select("id",{head:true,count:"exact"}),
+    db.from("buildpulse_story_articles").select("id",{head:true,count:"exact"}).eq("hero_image_rights_status","unknown"),
+    db.from("buildpulse_story_articles").select("id",{head:true,count:"exact"}).eq("hero_image_rights_status","blocked")
+   ]);
+   counts={article_rows:confirmedCount(all),unknown_media_rights_rows:confirmedCount(unknown),blocked_media_rights_rows:confirmedCount(blocked)};break;
   }
   default:throw new Error("Unsupported read-only agent action");
  }
