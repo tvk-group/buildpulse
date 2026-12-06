@@ -8,6 +8,7 @@ export const BUILD_PULSE_ROUTE_INVENTORY:BuildPulseRouteSeed[]=[
 ["/blog/authors/[id]","src/app/blog/authors/[id]/page.tsx"],
 ["/machine-voices","src/app/machine-voices/page.tsx"],
 ["/machine-voices/submit","src/app/machine-voices/submit/page.tsx"],
+["/machine-voices/[id]","src/app/machine-voices/[id]/page.tsx"],
 ["/news/ai","src/app/news/ai/page.tsx"],
 ["/news/blockchain","src/app/news/blockchain/page.tsx"],
 ["/news/culture","src/app/news/culture/page.tsx"],
