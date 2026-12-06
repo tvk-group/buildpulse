@@ -46,7 +46,7 @@ export async function hydrateNewsCards(db:Db,input:NewsStoryRow[],localeInput?:s
   }
   for(const {s,article} of candidates){
    const card=newsCardPresentation(s,article?{headline:article.headline,dek:article.dek,imageUrl:safeArticleHero(article)}:null,localized.get(s.id)??null,locale);
-   result.push({...s,...card});
+   result.push({...s,...card,originalTitle:s.title,originalSummary:s.summary});
   }
  }
  return result;
