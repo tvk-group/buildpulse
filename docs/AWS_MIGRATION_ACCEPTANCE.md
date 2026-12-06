@@ -1,32 +1,32 @@
-# BuildPulse AWS migration acceptance
+# BuildPulse AWS and EnteleDATA acceptance
 
-Target architecture proposal: ECS Fargate + ECR + ALB, Secrets Manager, CloudWatch, EventBridge Scheduler; retain Supabase until a separately tested data migration is approved. Railway remains the fallback. No Vercel deployments.
+AWS target hosting; EnteleDATA target backend; Railway and Supabase transitional only. Sovereign Git becomes canonical after verification; GitHub retains copies. No Vercel deployments.
 
 ## Acceptance gates
-1. Inventory current services, DNS, jobs and integrations.
-2. Confirm canonical self-hosted Git remote and read-only GitHub mirror policy.
-3. Verify branch and commit parity.
-4. Build reproducible OCI image from lockfile.
-5. Scan dependencies and image.
-6. Provision least-privilege execution and task roles.
-7. Configure secret references without embedding credentials.
-8. Verify private network and outbound provider access.
-9. Verify TLS and load balancer health.
-10. Verify public pages and navigation.
-11. Verify authentication and workforce access.
-12. Verify Supabase connectivity and RLS.
-13. Verify agent scheduling and idempotency.
-14. Verify typed agent actions and audit evidence.
-15. Verify editorial ingestion and publication gates.
+1. Inventory services and DNS.
+2. Verify sovereign Git and mirror parity.
+3. Reconcile existing AWS container work.
+4. Build and scan immutable images.
+5. Verify IAM and secret references.
+6. Verify TLS and networking.
+7. Inventory database schemas, extensions, migrations and RPCs.
+8. Verify EnteleDATA database compatibility.
+9. Verify identity migration and session policy.
+10. Verify RLS and service-role isolation.
+11. Verify object storage and signed URLs.
+12. Verify all 16 Edge Function replacements.
+13. Verify queues and scheduler leases.
+14. Verify agent actions and audit evidence.
+15. Verify editorial ingestion and publication.
 16. Verify localization.
-17. Verify email and notifications in test mode.
-18. Verify payment adapters using sandbox fixtures.
-19. Verify subscription entitlement reconciliation.
+17. Verify email and notifications.
+18. Verify payment adapters in sandbox.
+19. Verify entitlements and financial reconciliation.
 20. Verify advertising and marketplace.
 21. Verify social and moderation.
-22. Verify logging, alarms and cost limits.
-23. Verify backup and restore.
-24. Approve DNS cutover and rollback plan.
-25. Retire obsolete hosting only after acceptance.
+22. Verify observability and cost controls.
+23. Verify backup, restore and migration parity.
+24. Approve cutover and rollback.
+25. Retire transitional infrastructure only after acceptance.
 
-All gates remain unverified until evidence is attached. No production cutover is authorized by this document.
+No gate is complete without evidence. No live cutover is authorized by this document.
