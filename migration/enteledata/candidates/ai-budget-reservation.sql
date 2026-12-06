@@ -22,7 +22,7 @@ REVOKE ALL ON public.buildpulse_ai_reservations FROM PUBLIC,anon,authenticated,s
 GRANT SELECT,INSERT,UPDATE ON public.buildpulse_ai_reservations TO service_role;
 CREATE FUNCTION public.bp_ai_reserve(p_task text,p_provider text,p_tokens bigint)
 RETURNS jsonb LANGUAGE plpgsql SECURITY INVOKER SET search_path=pg_catalog,public AS $$
-DECLARE b public.buildpulse_ai_budgets%ROWTYPE; d date:=(clock_timestamp() AT TIME ZONE 'UTC')::date;
+DECLARE b public.buildpulse_ai_budgets%ROWTYPE; d date;
  n bigint; used numeric; unknown_usage bigint; rid uuid;
 BEGIN
  IF p_provider IS NULL OR p_provider NOT IN ('local','nvidia','openai') OR p_tokens IS NULL OR p_tokens NOT BETWEEN 1 AND 1000000
@@ -30,6 +30,7 @@ BEGIN
  -- Serialize all admissions and settlements for one task.
  SELECT * INTO b FROM public.buildpulse_ai_budgets WHERE task=p_task FOR UPDATE;
  IF NOT FOUND OR b.enabled IS NOT TRUE THEN RETURN jsonb_build_object('kind','denied','code','budget_disabled'); END IF;
+ d:=(clock_timestamp() AT TIME ZONE 'UTC')::date;
  SELECT count(*),coalesce(sum(coalesce(charged_tokens,reserved_tokens)),0) INTO n,used
  FROM public.buildpulse_ai_reservations WHERE task=p_task AND budget_day=d;
  -- Include pre-cutover or otherwise unlinked usage recorded on this UTC day.
