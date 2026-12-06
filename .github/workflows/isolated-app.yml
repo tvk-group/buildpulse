@@ -8,6 +8,11 @@ on:
       - 'package.json'
       - 'package-lock.json'
       - 'next.config.ts'
+      - 'eslint.config.mjs'
+      - 'vitest.config.ts'
+      - 'tsconfig.json'
+      - 'tests/**'
+      - 'supabase/functions/buildpulse-payment/**'
       - 'migration/enteledata/*-inventory.json'
       - '.github/workflows/isolated-app.yml'
   pull_request:
