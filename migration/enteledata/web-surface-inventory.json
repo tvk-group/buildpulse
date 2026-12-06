@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "sourceRevision": "823af9e6da183e32cf55e40ce90903ea1b91fbb4",
+  "sourceRevision": "460bc8a458b49b677f77742d3d0a6f09a43971df",
   "scope": "Source inventory, not runtime verification",
   "pages": [
     {
@@ -346,12 +346,12 @@
   ],
   "handlers": [
     {
-      "route": "/api/account/affiliate-attribution",
-      "path": "src/app/api/account/affiliate-attribution/route.ts"
-    },
-    {
       "route": "/api/account/affiliate",
       "path": "src/app/api/account/affiliate/route.ts"
+    },
+    {
+      "route": "/api/account/affiliate-attribution",
+      "path": "src/app/api/account/affiliate-attribution/route.ts"
     },
     {
       "route": "/api/account/deletion",
@@ -470,16 +470,16 @@
       "path": "src/app/api/buildpulse/markets/route.ts"
     },
     {
+      "route": "/api/buildpulse/preferences",
+      "path": "src/app/api/buildpulse/preferences/route.ts"
+    },
+    {
       "route": "/api/buildpulse/preferences-secure",
       "path": "src/app/api/buildpulse/preferences-secure/route.ts"
     },
     {
       "route": "/api/buildpulse/preferences/resolve",
       "path": "src/app/api/buildpulse/preferences/resolve/route.ts"
-    },
-    {
-      "route": "/api/buildpulse/preferences",
-      "path": "src/app/api/buildpulse/preferences/route.ts"
     },
     {
       "route": "/api/buildpulse/readiness",
@@ -566,6 +566,10 @@
       "path": "src/app/api/health/live/route.ts"
     },
     {
+      "route": "/api/health/ready",
+      "path": "src/app/api/health/ready/route.ts"
+    },
+    {
       "route": "/api/machine-voices/submissions",
       "path": "src/app/api/machine-voices/submissions/route.ts"
     },
@@ -586,12 +590,12 @@
       "path": "src/app/api/social/appeals/route.ts"
     },
     {
-      "route": "/api/social/conversations/members",
-      "path": "src/app/api/social/conversations/members/route.ts"
-    },
-    {
       "route": "/api/social/conversations",
       "path": "src/app/api/social/conversations/route.ts"
+    },
+    {
+      "route": "/api/social/conversations/members",
+      "path": "src/app/api/social/conversations/members/route.ts"
     },
     {
       "route": "/api/social/feed",
@@ -618,16 +622,16 @@
       "path": "src/app/api/social/safety/route.ts"
     },
     {
+      "route": "/api/workforce/access",
+      "path": "src/app/api/workforce/access/route.ts"
+    },
+    {
       "route": "/api/workforce/access/accept",
       "path": "src/app/api/workforce/access/accept/route.ts"
     },
     {
       "route": "/api/workforce/access/review",
       "path": "src/app/api/workforce/access/review/route.ts"
-    },
-    {
-      "route": "/api/workforce/access",
-      "path": "src/app/api/workforce/access/route.ts"
     },
     {
       "route": "/api/workforce/affiliate-fraud",
