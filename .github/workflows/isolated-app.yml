@@ -9,6 +9,8 @@ on:
       - 'package-lock.json'
       - 'next.config.ts'
       - '.github/workflows/isolated-app.yml'
+  pull_request:
+    branches: [work/aws-migration-full-edition, main]
   workflow_dispatch:
 permissions:
   contents: read
@@ -49,6 +51,17 @@ jobs:
       - name: Offline migration regression suite
         if: ${{ !cancelled() && steps.dependencies.outcome == 'success' }}
         run: npm run test:offline-migration
+      - name: Source hygiene and payment verifier invariants
+        if: ${{ !cancelled() && steps.dependencies.outcome == 'success' }}
+        run: |
+          npm run check:source-hygiene
+          npm run check:payment-verifiers
+      - name: Full lint
+        if: ${{ !cancelled() && steps.dependencies.outcome == 'success' }}
+        run: npm run lint
+      - name: Application unit tests
+        if: ${{ !cancelled() && steps.dependencies.outcome == 'success' }}
+        run: npm test
       - name: Full TypeScript check
         if: ${{ !cancelled() && steps.dependencies.outcome == 'success' }}
         run: npm run typecheck
