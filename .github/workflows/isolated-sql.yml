@@ -55,9 +55,13 @@ jobs:
           CREATE ROLE service_role NOLOGIN BYPASSRLS;
           CREATE DATABASE buildpulse_translation_test_ci;
           CREATE DATABASE buildpulse_reporting_test_ci;
+          CREATE DATABASE buildpulse_article_release_test_ci;
           SQL
       - name: Execute translation fixture
         run: psql -X -v ON_ERROR_STOP=1 -d buildpulse_translation_test_ci -f migration/enteledata/tests/full-translation-queue-rehearsal.sql
       - name: Execute reporting fixture
         if: ${{ !cancelled() }}
         run: psql -X -v ON_ERROR_STOP=1 -d buildpulse_reporting_test_ci -f migration/enteledata/tests/reporting-queue-rehearsal.sql
+      - name: Execute atomic article release fixture
+        if: ${{ !cancelled() }}
+        run: psql -X -v ON_ERROR_STOP=1 -d buildpulse_article_release_test_ci -f migration/enteledata/tests/article-release-rehearsal.sql
