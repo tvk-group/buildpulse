@@ -2,7 +2,7 @@
 import {useEffect,useState,useRef,type FormEvent} from "react";
 import {validateEditorialReview,reviewResponseConfirmed} from "@/lib/buildpulse/editorial-review-policy";
 type Item={id:string;label:string};
-type Detail={id:string;revision:string;title:string;summary:string;body:string;evidence:unknown};
+type Detail={id:string;revision:string;title:string;summary:string;body:string;original:unknown;sections:unknown;evidence:unknown};
 type Kind="article"|"translation";
 type State="idle"|"loading"|"ready"|"error"|"saving";
 const endpoint=(kind:Kind)=>kind==="article"?"/api/workforce/articles/release":"/api/workforce/localization/versions";
@@ -13,8 +13,8 @@ function detailFrom(kind:Kind,id:string,b:any):Detail{
  const revision=kind==="article"?b.revision:a.article_revision;
  const payload=kind==="article"?a:a.payload;
  const body=text(kind==="article"?a.body_markdown:payload?.body_text);
- if(!/^[a-f0-9]{64}$/.test(revision)||!body.trim())throw Error("record_incomplete");
- return {id,revision,title:text(kind==="article"?a.headline:payload?.title),summary:text(kind==="article"?a.dek:payload?.summary),body,evidence:kind==="article"?b.evidence:payload?.provenance};
+ if(!/^[a-f0-9]{64}$/.test(revision)||!body.trim()||(kind==="translation"&&!text(b.original?.body_markdown).trim()))throw Error("record_incomplete");
+ return {id,revision,title:text(kind==="article"?a.headline:payload?.title),summary:text(kind==="article"?a.dek:payload?.summary),body,original:kind==="translation"?b.original:null,sections:kind==="article"?{key_facts:a.key_facts,why_it_matters:a.why_it_matters,context:a.context}:{key_facts:payload?.provenance?.key_facts,why_it_matters:payload?.provenance?.why_it_matters,context:payload?.provenance?.context},evidence:kind==="article"?b.evidence:payload?.provenance};
 }
 export function EditorialPublicationPanel({kind}:{kind:Kind}){
  const [items,setItems]=useState<Item[]>([]),[detail,setDetail]=useState<Detail|null>(null),[state,setState]=useState<State>("idle"),[message,setMessage]=useState(""),[notes,setNotes]=useState(""),[decision,setDecision]=useState<"publish"|"approve"|"reject">(kind==="article"?"publish":"approve");
@@ -66,6 +66,8 @@ export function EditorialPublicationPanel({kind}:{kind:Kind}){
  {detail&&<form onSubmit={submit} className="mt-6 space-y-4 border-t pt-5">
  <h3 className="text-2xl font-black">{detail.title}</h3><p>{detail.summary}</p>
  <div className="max-h-[540px] overflow-auto whitespace-pre-wrap rounded-lg bg-slate-50 p-4 leading-7">{detail.body}</div>
+ <details open><summary className="cursor-pointer font-bold">Additional article sections</summary><pre className="max-h-64 overflow-auto whitespace-pre-wrap break-words text-sm">{JSON.stringify(detail.sections,null,2)}</pre></details>
+ {kind==="translation"&&<details open><summary className="cursor-pointer font-bold">Compare with exact original article</summary><pre className="max-h-[540px] overflow-auto whitespace-pre-wrap break-words rounded-lg bg-slate-50 p-4 text-sm">{JSON.stringify(detail.original,null,2)}</pre></details>}
  <details><summary className="cursor-pointer font-bold">Evidence and provenance</summary><pre className="max-h-64 overflow-auto whitespace-pre-wrap break-all text-xs">{JSON.stringify(detail.evidence,null,2)}</pre></details>
  <p className="break-all text-xs">Revision: {detail.revision}</p>
  {kind==="translation"&&<label className="block">Decision<select className="ml-3 rounded border p-2" value={decision} onChange={e=>setDecision(e.target.value==="reject"?"reject":"approve")} disabled={state==="saving"}><option value="approve">Approve translation</option><option value="reject">Reject translation</option></select></label>}
