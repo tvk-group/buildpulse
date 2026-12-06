@@ -1,0 +1,92 @@
+{
+  "schemaVersion": 1,
+  "observedDate": "2026-12-06",
+  "source": "read-only cron metadata",
+  "jobs": [
+    {
+      "name": "buildpulse-account-deletion-db",
+      "schedule": "43 * * * *",
+      "targetVerified": false,
+      "ownerVerified": false
+    },
+    {
+      "name": "buildpulse-ad-activation-db",
+      "schedule": "*/5 * * * *",
+      "targetVerified": false,
+      "ownerVerified": false
+    },
+    {
+      "name": "buildpulse-agents-db",
+      "schedule": "*/5 * * * *",
+      "targetVerified": false,
+      "ownerVerified": false
+    },
+    {
+      "name": "buildpulse-approved-edition-dispatch-db",
+      "schedule": "*/5 * * * *",
+      "targetVerified": false,
+      "ownerVerified": false
+    },
+    {
+      "name": "buildpulse-editions-db",
+      "schedule": "15 5 * * *",
+      "targetVerified": false,
+      "ownerVerified": false
+    },
+    {
+      "name": "buildpulse-finance-safe-remediation-db",
+      "schedule": "17 * * * *",
+      "targetVerified": false,
+      "ownerVerified": false
+    },
+    {
+      "name": "buildpulse-incident-refresh",
+      "schedule": "*/10 * * * *",
+      "targetVerified": false,
+      "ownerVerified": false
+    },
+    {
+      "name": "buildpulse-localize-db",
+      "schedule": "*/15 * * * *",
+      "targetVerified": false,
+      "ownerVerified": false
+    },
+    {
+      "name": "buildpulse-rate-limit-retention",
+      "schedule": "17 3 * * *",
+      "targetVerified": false,
+      "ownerVerified": false
+    },
+    {
+      "name": "buildpulse-story-enrichment-worker",
+      "schedule": "*/5 * * * *",
+      "targetVerified": false,
+      "ownerVerified": false
+    },
+    {
+      "name": "buildpulse-subscription-revenue-recognition",
+      "schedule": "25 2 * * *",
+      "targetVerified": false,
+      "ownerVerified": false
+    },
+    {
+      "name": "buildpulse-supabase-ingest-fallback",
+      "schedule": "19 * * * *",
+      "targetVerified": false,
+      "ownerVerified": false
+    },
+    {
+      "name": "buildpulse-technology-editorial-db",
+      "schedule": "37 */6 * * *",
+      "targetVerified": false,
+      "ownerVerified": false
+    },
+    {
+      "name": "buildpulse-web-publication-db",
+      "schedule": "*/5 * * * *",
+      "targetVerified": false,
+      "ownerVerified": false
+    }
+  ],
+  "note": "No job commands, credentials or payloads captured. Never enable duplicate target schedules before ownership and lease reconciliation."
+}
