@@ -1,3 +1,34 @@
-import {NextRequest,NextResponse} from "next/server";import {requireBuildPulseWorkforce} from "@/lib/buildpulse/workforce-auth";import {createAdminClient} from "@/lib/supabase/admin";
-const roles=["founder","admin","engineering","editorial","finance","moderation"] as const;
-export async function POST(req:NextRequest){const auth=await requireBuildPulseWorkforce(roles);if(!auth.ok)return NextResponse.json({ok:false,error:auth.reason},{status:auth.reason==="mfa_required"?403:401});const body=await req.json().catch(()=>null);if(!body||typeof body.approvalId!=="string"||!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(body.approvalId)||!["approve","reject"].includes(body.decision)||typeof body.notes!=="string"||body.notes.trim().length<2||body.notes.length>2000)return NextResponse.json({ok:false,error:"invalid_request"},{status:400});const db=createAdminClient();if(!db)return NextResponse.json({ok:false,error:"unavailable"},{status:503});const {data:a,error:readError}=await db.from("buildpulse_agent_approvals").select("id,run_id,state,risk_level").eq("id",body.approvalId).maybeSingle();if(readError)return NextResponse.json({ok:false,error:"approval_lookup_failed"},{status:503});if(!a)return NextResponse.json({ok:false,error:"not_found"},{status:404});if(a.state!=="pending")return NextResponse.json({ok:false,error:"already_decided"},{status:409});if(!["low","medium"].includes(a.risk_level)&&!auth.roles.some(role=>role==="founder"||role==="admin"))return NextResponse.json({ok:false,error:"elevated_approval_required"},{status:403});const state=body.decision==="approve"?"approved":"rejected",now=new Date().toISOString();const {data:decided,error}=await db.from("buildpulse_agent_approvals").update({state,decided_at:now,decided_by:auth.userId,notes:body.notes.trim()}).eq("id",a.id).eq("state","pending").select("id").maybeSingle();if(error)return NextResponse.json({ok:false,error:"decision_failed"},{status:500});if(!decided)return NextResponse.json({ok:false,error:"already_decided"},{status:409});const {data:updatedRun,error:runError}=await db.from("buildpulse_agent_runs").update({status:state==="approved"?"approved":"rejected",finished_at:state==="rejected"?now:null}).eq("id",a.run_id).eq("status","awaiting_approval").select("id").maybeSingle();const {error:auditError}=await db.from("buildpulse_workforce_audit_log").insert({actor_user_id:auth.userId,action:`agent_${state}`,resource_type:"agent_run",resource_id:a.run_id,metadata:{approval_id:a.id,risk_level:a.risk_level,notes:body.notes.trim(),run_update_ok:!runError&&!!updatedRun}});if(runError||!updatedRun||auditError)return NextResponse.json({ok:false,error:"decision_recorded_but_sync_incomplete",state,runId:a.run_id,runUpdated:!runError&&!!updatedRun,auditRecorded:!auditError},{status:500});return NextResponse.json({ok:true,state,runId:a.run_id,executed:false,message:state==="approved"?"Approved for a typed downstream executor; no arbitrary AI output was executed.":"Agent proposal rejected."})}
+import {NextRequest,NextResponse} from "next/server";
+import {requireBuildPulseWorkforce} from "@/lib/buildpulse/workforce-auth";
+import {createAdminClient} from "@/lib/supabase/admin";
+import {parseAgentDecision,confirmedAgentDecision,validReviewDetail} from "@/lib/buildpulse/agent-review-policy";
+export const dynamic="force-dynamic";
+const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const reply=(body:unknown,status=200)=>NextResponse.json(body,{status,headers:{"Cache-Control":"no-store"}});
+export async function GET(req:NextRequest){
+ const auth=await requireBuildPulseWorkforce(["founder","admin"]);
+ if(!auth.ok)return reply({ok:false,error:auth.reason},403);
+ if(process.env.BUILDPULSE_ATOMIC_AGENT_CONTROL!=="1")return reply({ok:false,error:"atomic_agent_control_not_enabled"},503);
+ const id=req.nextUrl.searchParams.get("id");
+ if(!id||!uuid.test(id))return reply({ok:false,error:"invalid_approval"},400);
+ const db=createAdminClient();if(!db)return reply({ok:false,error:"unavailable"},503);
+ const r=await db.rpc("bp_agent_review_detail",{p_approval:id,p_actor:auth.userId});
+ if(r.error)return reply({ok:false,error:"review_unavailable"},503);
+ if(r.data?.kind==="forbidden")return reply({ok:false,error:"forbidden"},403);
+ if(r.data?.kind==="not_found")return reply({ok:false,error:"not_found"},404);
+ if(!validReviewDetail(r.data,id))return reply({ok:false,error:"not_reviewable"},409);
+ return reply({ok:true,...r.data});
+}
+export async function POST(req:NextRequest){
+ const auth=await requireBuildPulseWorkforce(["founder","admin"]);
+ if(!auth.ok)return reply({ok:false,error:auth.reason},403);
+ if(process.env.BUILDPULSE_ATOMIC_AGENT_CONTROL!=="1")return reply({ok:false,error:"atomic_agent_control_not_enabled"},503);
+ const input=parseAgentDecision(await req.json().catch(()=>null));
+ if(!input)return reply({ok:false,error:"invalid_request"},400);
+ const db=createAdminClient();if(!db)return reply({ok:false,error:"unavailable"},503);
+ const r=await db.rpc("bp_agent_decide",{p_approval:input.approvalId,p_actor:auth.userId,p_revision:input.revision,p_decision:input.decision,p_notes:input.notes});
+ if(r.error)return reply({ok:false,error:"decision_failed"},503);
+ if(r.data?.kind==="forbidden")return reply({ok:false,error:"forbidden"},403);
+ if(!confirmedAgentDecision(r.data,input))return reply({ok:false,error:"decision_not_confirmed"},409);
+ return reply({ok:true,...r.data,message:"Decision recorded; no proposed action was executed."});
+}
