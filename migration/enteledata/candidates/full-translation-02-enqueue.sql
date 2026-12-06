@@ -10,6 +10,7 @@ RETURNS jsonb LANGUAGE sql STABLE SECURITY INVOKER SET search_path=pg_catalog,pu
  WHERE s.id=p_story AND s.verification_state='verified' AND s.publication_state IN ('active','corrected')
    AND s.verified_at IS NOT NULL AND s.verified_by IS NOT NULL AND coalesce(s.canonical_source_url,'') LIKE 'https://%'
    AND a.generation_state='published' AND a.published_at<=now() AND length(trim(a.body_markdown))>0
+   AND (s.corrected_at IS NULL OR s.corrected_at<=a.published_at)
 $$;
 CREATE FUNCTION public.bp_full_translation_key(p_snapshot jsonb)
 RETURNS text LANGUAGE sql IMMUTABLE STRICT SECURITY INVOKER SET search_path=pg_catalog AS $$
