@@ -44,7 +44,10 @@ export function parseProviderAnswer(value:unknown):{text:string;usage?:Record<st
  const v=value as Record<string,unknown>;
  if(!Array.isArray(v.choices)||!v.choices.length)throw Error("provider_response_invalid");
  const choice=v.choices[0];
- if(!choice||typeof choice!=="object"||choice.finish_reason==="length"||choice.finish_reason==="content_filter")throw Error("provider_output_incomplete");
+ if(!choice||typeof choice!=="object"||Array.isArray(choice))throw Error("provider_response_invalid");
+ // Missing finish reasons remain compatible with legacy providers, but explicit
+ // non-stop outcomes and tool requests are not a completed text response.
+ if((choice.finish_reason!=null&&choice.finish_reason!=="stop")||choice.message?.tool_calls!=null||choice.message?.function_call!=null)throw Error("provider_output_incomplete");
  const text=choice.message?.content;
  if(typeof text!=="string"||!text.trim())throw Error("provider_empty_response");
  return {text,usage:v.usage&&typeof v.usage==="object"&&!Array.isArray(v.usage)?v.usage as Record<string,unknown>:undefined};
