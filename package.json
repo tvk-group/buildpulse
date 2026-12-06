@@ -4,14 +4,14 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "node scripts/check-next-patch.mjs && next build",
+    "build": "node scripts/check-next-patch.mjs && npm run check:source-hygiene && npm run check:payment-verifiers && next build",
     "start": "next start",
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "check:source-hygiene": "node scripts/test-buildpulse-source-hygiene.mjs",
     "check:payment-verifiers": "node scripts/test-buildpulse-payment-verifiers.mjs",
-    "test:offline-migration": "node --experimental-transform-types --test scripts/machine-intake.test.mjs scripts/check-container-build-env.test.mjs scripts/edge-inventory.test.mjs scripts/edge-cutover-evidence.test.mjs scripts/edge-cutover-cli.test.mjs scripts/audit-production-dependencies.test.mjs scripts/check-lockfile.test.mjs scripts/check-migration-inventories.test.mjs scripts/read-only-agent-policy.test.mjs scripts/ai-budget-policy.test.mjs scripts/article-translation.test.mjs scripts/translation-numeric-safety.test.mjs scripts/feed-xml-policy.test.mjs scripts/ubr5-transport-safety.test.mjs scripts/ubr5-readiness.test.mjs scripts/check-migration-sql.test.mjs scripts/queue-scheduler-policy.test.mjs scripts/story-report-policy.test.mjs && npm run test:translation-queue && npm run test:news-publication && npm run test:editorial-index && npm run test:reporting-queue && npm run test:migration-isolation && npm run test:ai-reservation && npm run test:agent-governance && npm run test:database-time",
+    "test:offline-migration": "node --experimental-transform-types --test scripts/machine-intake.test.mjs scripts/check-container-build-env.test.mjs scripts/edge-inventory.test.mjs scripts/edge-cutover-evidence.test.mjs scripts/edge-cutover-cli.test.mjs scripts/audit-production-dependencies.test.mjs scripts/check-lockfile.test.mjs scripts/check-migration-inventories.test.mjs scripts/read-only-agent-policy.test.mjs scripts/ai-budget-policy.test.mjs scripts/article-translation.test.mjs scripts/translation-numeric-safety.test.mjs scripts/feed-xml-policy.test.mjs scripts/ubr5-transport-safety.test.mjs scripts/ubr5-readiness.test.mjs scripts/check-migration-sql.test.mjs scripts/queue-scheduler-policy.test.mjs scripts/story-report-policy.test.mjs && npm run test:translation-queue && npm run test:news-publication && npm run test:editorial-index && npm run test:reporting-queue && npm run test:migration-isolation && npm run test:ai-reservation && npm run test:agent-governance && npm run test:database-time && npm run test:source-hygiene",
     "check:edge-inventory": "node scripts/edge-inventory.mjs --inventory-only",
     "check:edge-cutover": "node scripts/edge-inventory.mjs",
     "test:translation-queue": "node scripts/test-translation-queue.mjs",
@@ -35,7 +35,8 @@
     "check:migration-sql": "node scripts/check-migration-sql.mjs",
     "test:migration-sql": "node --test scripts/check-migration-sql.test.mjs",
     "test:queue-scheduler": "node --experimental-transform-types --test scripts/queue-scheduler-policy.test.mjs",
-    "test:database-time": "node scripts/test-database-time.mjs"
+    "test:database-time": "node scripts/test-database-time.mjs",
+    "test:source-hygiene": "node --test scripts/source-hygiene.test.mjs"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.0",
