@@ -11,3 +11,7 @@ test("origin query rejected",()=>assert.equal(validateContainerBuildEnv({...vali
 test("nonpublishable key rejected",()=>assert.equal(validateContainerBuildEnv({...valid,NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY:"not_a_public_key"}).length,1));
 test("runtime credential rejected without printing value",()=>{const r=validateContainerBuildEnv({...valid,CRON_SECRET:"fixture-value"});assert.equal(r.length,1);assert.ok(!r[0].includes("fixture-value"));});
 test("public secret configuration rejected",()=>assert.equal(validateContainerBuildEnv({...valid,NEXT_PUBLIC_PRIVATE_KEY:"fixture"}).length,1));
+test("matching transitional providers accepted",()=>assert.deepEqual(validateContainerBuildEnv({...valid,BUILDPULSE_BACKEND_PROVIDER:"supabase",NEXT_PUBLIC_BUILDPULSE_BACKEND_PROVIDER:"supabase"}),[]));
+test("unqualified target provider cannot build a transitional image",()=>assert.equal(validateContainerBuildEnv({...valid,NEXT_PUBLIC_BUILDPULSE_BACKEND_PROVIDER:"enteledata"}).length,1));
+test("server provider mismatch rejected",()=>assert.equal(validateContainerBuildEnv({...valid,BUILDPULSE_BACKEND_PROVIDER:"enteledata",NEXT_PUBLIC_BUILDPULSE_BACKEND_PROVIDER:"supabase"}).length,1));
+test("explicit empty provider is not a default",()=>assert.equal(validateContainerBuildEnv({...valid,NEXT_PUBLIC_BUILDPULSE_BACKEND_PROVIDER:""}).length,1));
