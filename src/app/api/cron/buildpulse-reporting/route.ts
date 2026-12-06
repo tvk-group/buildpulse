@@ -8,6 +8,7 @@ const respond=(body:unknown,status=200)=>NextResponse.json(body,{status,headers:
 export async function GET(req:NextRequest){
  const secret=process.env.CRON_SECRET?.trim();
  if(!secret||req.headers.get("authorization")!=="Bearer "+secret)return respond({ok:false,error:"unauthorized"},401);
+ if(process.env.BUILDPULSE_REPORTING_QUEUE==="1")return respond({ok:false,error:"use_durable_reporting_queue"},409);
  const db=createAdminClient();if(!db)return respond({ok:false,error:"database_unavailable"},503);
  const raw=req.nextUrl.searchParams.get("offset")??"0";
  if(!/^\d{1,6}$/.test(raw))return respond({ok:false,error:"invalid_offset"},400);
