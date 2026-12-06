@@ -1,15 +1,16 @@
+import {sourceVerifiedAfterCorrection} from "@/lib/buildpulse/correction-policy";
 import {createAdminClient} from "@/lib/supabase/admin";
 import {articleLocale,isPublicArticle,safeArticleHero} from "@/lib/buildpulse/article-translation-policy";
 import {articleRevision,releasedArticleMatchesSource} from "@/lib/buildpulse/article-revision";
 import {approvedFullTranslation} from "@/lib/buildpulse/translation-public-policy";
 import {newsCardPresentation,type TranslationCard} from "@/lib/buildpulse/news-card-policy";
 type Db=NonNullable<ReturnType<typeof createAdminClient>>;
-export type NewsStoryRow={id:string;title:string;summary:string|null;verified_at:string;corrected_at?:string|null;canonical_source_url:string;source_id:string;category:string|null;published_at:string|null;editorial_score?:number|null;publication_state:"active"|"corrected";correction_note?:string|null};
-export const PUBLIC_STORY_FIELDS="id,title,summary,verified_at,corrected_at,canonical_source_url,source_id,category,published_at,editorial_score,publication_state,correction_note";
+export type NewsStoryRow={id:string;title:string;summary:string|null;verified_at:string;corrected_at?:string|null;canonical_source_url:string;source_id:string;category:string|null;published_at:string|null;editorial_score?:number|null;verification_state:"verified";publication_state:"active"|"corrected";correction_note?:string|null};
+export const PUBLIC_STORY_FIELDS="id,title,summary,verified_at,corrected_at,canonical_source_url,source_id,category,published_at,editorial_score,verification_state,publication_state,correction_note";
 const articleFields="id,story_id,headline,dek,body_markdown,key_facts,why_it_matters,context,generation_state,published_at,generated_by,evidence,hero_image_url,hero_image_rights_status,hero_image_attribution";
 function eligibleSourceUrl(url:string){try{const u=new URL(url);return u.protocol==="https:"&&!u.username&&!u.password}catch{return false}}
 export async function hydrateNewsCards(db:Db,input:NewsStoryRow[],localeInput?:string|null){
- const locale=articleLocale(localeInput),stories=input.filter(s=>eligibleSourceUrl(s.canonical_source_url)&&["active","corrected"].includes(s.publication_state));
+ const locale=articleLocale(localeInput),stories=input.filter(s=>eligibleSourceUrl(s.canonical_source_url)&&sourceVerifiedAfterCorrection(s));
  if(!stories.length)return [];
  // Use small bounded batches so public reads cannot request the entire translation archive.
  const result=[];
