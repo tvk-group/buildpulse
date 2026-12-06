@@ -41,7 +41,9 @@ jobs:
       PGPASSWORD: isolated_fixture_only
       PGCONNECT_TIMEOUT: '5'
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # existing TVK pinned checkout
+        with:
+          persist-credentials: false
       - name: Prepare isolated fixture roles and databases
         shell: bash
         run: |
