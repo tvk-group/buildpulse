@@ -11,7 +11,7 @@
     "test": "vitest run",
     "check:source-hygiene": "node scripts/test-buildpulse-source-hygiene.mjs",
     "check:payment-verifiers": "node scripts/test-buildpulse-payment-verifiers.mjs",
-    "test:offline-migration": "node --experimental-transform-types --test scripts/machine-intake.test.mjs scripts/check-container-build-env.test.mjs scripts/edge-inventory.test.mjs scripts/edge-cutover-evidence.test.mjs scripts/edge-cutover-cli.test.mjs scripts/audit-production-dependencies.test.mjs scripts/check-lockfile.test.mjs scripts/check-migration-inventories.test.mjs scripts/read-only-agent-policy.test.mjs scripts/ai-budget-policy.test.mjs scripts/article-translation.test.mjs scripts/translation-numeric-safety.test.mjs scripts/feed-xml-policy.test.mjs scripts/story-report-policy.test.mjs && npm run test:translation-queue && npm run test:news-publication && npm run test:editorial-index && npm run test:reporting-queue && npm run test:migration-isolation && npm run test:ai-reservation && npm run test:agent-governance",
+    "test:offline-migration": "node --experimental-transform-types --test scripts/machine-intake.test.mjs scripts/check-container-build-env.test.mjs scripts/edge-inventory.test.mjs scripts/edge-cutover-evidence.test.mjs scripts/edge-cutover-cli.test.mjs scripts/audit-production-dependencies.test.mjs scripts/check-lockfile.test.mjs scripts/check-migration-inventories.test.mjs scripts/read-only-agent-policy.test.mjs scripts/ai-budget-policy.test.mjs scripts/article-translation.test.mjs scripts/translation-numeric-safety.test.mjs scripts/feed-xml-policy.test.mjs scripts/ubr5-transport-safety.test.mjs scripts/story-report-policy.test.mjs && npm run test:translation-queue && npm run test:news-publication && npm run test:editorial-index && npm run test:reporting-queue && npm run test:migration-isolation && npm run test:ai-reservation && npm run test:agent-governance",
     "check:edge-inventory": "node scripts/edge-inventory.mjs --inventory-only",
     "check:edge-cutover": "node scripts/edge-inventory.mjs",
     "test:translation-queue": "node scripts/test-translation-queue.mjs",
@@ -29,7 +29,8 @@
     "check:migration-inventories": "node scripts/check-migration-inventories.mjs --inventory-only",
     "check:scheduler-inventory-hold": "node scripts/check-migration-inventories.mjs",
     "test:translation-numeric-safety": "node --experimental-transform-types --test scripts/translation-numeric-safety.test.mjs",
-    "test:feed-xml": "node --experimental-transform-types --test scripts/feed-xml-policy.test.mjs"
+    "test:feed-xml": "node --experimental-transform-types --test scripts/feed-xml-policy.test.mjs",
+    "test:ubr5-transport": "node --experimental-transform-types --test scripts/ubr5-transport-safety.test.mjs"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.0",
