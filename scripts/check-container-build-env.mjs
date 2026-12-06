@@ -3,6 +3,9 @@ import { resolve } from "node:path";
 
 export function validateContainerBuildEnv(env){
  const errors=[];
+ for(const name of ["BUILDPULSE_BACKEND_PROVIDER","NEXT_PUBLIC_BUILDPULSE_BACKEND_PROVIDER"]){
+  if(env[name]!==undefined&&env[name].trim().toLowerCase()!=="supabase")errors.push("Unsupported transitional build provider: "+name);
+ }
  const raw=(env.NEXT_PUBLIC_SUPABASE_URL??"").trim();
  const key=(env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY??"").trim();
  try{
