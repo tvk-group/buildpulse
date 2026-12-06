@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "sourceRevision": "d66cce76a25729531f68c48a810d83954a136ba8",
+  "sourceRevision": "d36194a2eb25c596d1ba1360709477cd5a0a68b3",
   "scope": "Source inventory, not runtime verification",
   "pages": [
     {
@@ -568,6 +568,10 @@
     {
       "route": "/api/cron/buildpulse-translation-queue",
       "path": "src/app/api/cron/buildpulse-translation-queue/route.ts"
+    },
+    {
+      "route": "/api/cron/legacy-editorial",
+      "path": "src/app/api/cron/legacy-editorial/route.ts"
     },
     {
       "route": "/api/cron/sovra-market-learning",
