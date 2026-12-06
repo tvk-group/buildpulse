@@ -56,6 +56,7 @@ jobs:
           CREATE DATABASE buildpulse_translation_test_ci;
           CREATE DATABASE buildpulse_reporting_test_ci;
           CREATE DATABASE buildpulse_article_release_test_ci;
+          CREATE DATABASE buildpulse_ai_budget_test_ci;
           SQL
       - name: Execute translation fixture
         run: psql -X -v ON_ERROR_STOP=1 -d buildpulse_translation_test_ci -f migration/enteledata/tests/full-translation-queue-rehearsal.sql
@@ -65,3 +66,7 @@ jobs:
       - name: Execute atomic article release fixture
         if: ${{ !cancelled() }}
         run: psql -X -v ON_ERROR_STOP=1 -d buildpulse_article_release_test_ci -f migration/enteledata/tests/article-release-rehearsal.sql
+
+      - name: Execute atomic AI reservation fixture
+        if: ${{ !cancelled() }}
+        run: psql -X -v ON_ERROR_STOP=1 -d buildpulse_ai_budget_test_ci -f migration/enteledata/tests/ai-budget-reservation-rehearsal.sql
