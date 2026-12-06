@@ -11,7 +11,7 @@
     "test": "vitest run",
     "check:source-hygiene": "node scripts/test-buildpulse-source-hygiene.mjs",
     "check:payment-verifiers": "node scripts/test-buildpulse-payment-verifiers.mjs",
-    "test:offline-migration": "node --experimental-transform-types --test scripts/machine-intake.test.mjs scripts/check-container-build-env.test.mjs scripts/edge-inventory.test.mjs scripts/read-only-agent-policy.test.mjs scripts/ai-budget-policy.test.mjs",
+    "test:offline-migration": "node --experimental-transform-types --test scripts/machine-intake.test.mjs scripts/check-container-build-env.test.mjs scripts/edge-inventory.test.mjs scripts/read-only-agent-policy.test.mjs scripts/ai-budget-policy.test.mjs scripts/article-translation.test.mjs scripts/story-report-policy.test.mjs",
     "check:edge-inventory": "node scripts/edge-inventory.mjs --inventory-only",
     "check:edge-cutover": "node scripts/edge-inventory.mjs"
   },
