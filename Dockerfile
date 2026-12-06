@@ -1,11 +1,13 @@
 FROM node:22-bookworm-slim AS build
 WORKDIR /app
 COPY package.json package-lock.json ./
-RUN npm ci
+COPY scripts/check-lockfile.mjs ./scripts/check-lockfile.mjs
+RUN node scripts/check-lockfile.mjs && npm ci
 COPY . .
 # Transitional provider only: these arguments must be public, never privileged credentials.
 ARG NEXT_PUBLIC_SUPABASE_URL
 ARG NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
+ARG NEXT_PUBLIC_BUILDPULSE_BACKEND_PROVIDER=supabase
 ENV BUILDPULSE_CONTAINER_BUILD=1 NEXT_TELEMETRY_DISABLED=1
 RUN node scripts/check-container-build-env.mjs && npm run build
 
