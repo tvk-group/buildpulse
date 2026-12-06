@@ -1,16 +1,16 @@
-export type SupabasePublicConfig={url:string;key:string;configured:boolean};
-
-const BUILDPULSE_SUPABASE_URL="https://jdgddwutqypxxvfvkypw.supabase.co";
-const BUILDPULSE_SUPABASE_PUBLISHABLE_KEY="sb_publishable_i3J9usL83VQydL-RboidMA_xqIbvwF9";
-
+import {resolvePublicBackend,type PublicBackendConfig} from "@/lib/supabase/backend-config-policy";
+export type SupabasePublicConfig=PublicBackendConfig;
 export function getSupabasePublicConfig():SupabasePublicConfig{
-  const url=process.env.NEXT_PUBLIC_SUPABASE_URL?.trim()||BUILDPULSE_SUPABASE_URL;
-  const key=(process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY||process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY)?.trim()||BUILDPULSE_SUPABASE_PUBLISHABLE_KEY;
-  return {url,key,configured:Boolean(url&&key)};
+ return resolvePublicBackend({
+  publicProvider:process.env.NEXT_PUBLIC_BUILDPULSE_BACKEND_PROVIDER,
+  serverProvider:typeof window==="undefined"?process.env.BUILDPULSE_BACKEND_PROVIDER:undefined,
+  publicUrl:process.env.NEXT_PUBLIC_SUPABASE_URL,
+  publishableKey:process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
+  anonKey:process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
+ });
 }
-
 export function requireSupabasePublicConfig():SupabasePublicConfig{
-  const config=getSupabasePublicConfig();
-  if(!config.configured)throw new Error("BuildPulse Supabase public configuration is unavailable.");
-  return config;
+ const config=getSupabasePublicConfig();
+ if(!config.configured)throw new Error("BuildPulse public backend is not configured");
+ return config;
 }
