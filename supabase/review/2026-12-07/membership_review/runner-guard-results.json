@@ -1,0 +1,45 @@
+{
+  "database_connected": false,
+  "results": [
+    {
+      "check": "explicit fixture consent",
+      "status": "PASS",
+      "returncode": 2
+    },
+    {
+      "check": "reject remote host",
+      "status": "PASS",
+      "returncode": 1
+    },
+    {
+      "check": "reject multi-host socket value",
+      "status": "PASS",
+      "returncode": 1
+    },
+    {
+      "check": "reject nonexistent socket directory",
+      "status": "PASS",
+      "returncode": 1
+    },
+    {
+      "check": "reject normal database",
+      "status": "PASS",
+      "returncode": 1
+    },
+    {
+      "check": "reject connection-like database string",
+      "status": "PASS",
+      "returncode": 1
+    },
+    {
+      "check": "reject browser owner",
+      "status": "PASS",
+      "returncode": 1
+    },
+    {
+      "check": "reject multi-port value",
+      "status": "PASS",
+      "returncode": 1
+    }
+  ]
+}

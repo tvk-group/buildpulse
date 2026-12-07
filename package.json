@@ -21,7 +21,10 @@
     "check:lockfile": "node scripts/check-lockfile.mjs",
     "test:migration-isolation": "node scripts/test-migration-isolation.mjs",
     "test:ai-reservation": "node scripts/test-ai-reservation.mjs",
-    "test:agent-governance": "node scripts/test-agent-governance.mjs"
+    "test:agent-governance": "node scripts/test-agent-governance.mjs",
+    "test:security-handlers": "node --experimental-vm-modules --test scripts/security-tests/*.test.mjs",
+    "test:migration-inventory": "node --test tests/audit-migration-inventory.test.mjs",
+    "check:migration-inventory": "node scripts/audit-migration-inventory.mjs --directory supabase/migrations"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.0",

@@ -1,0 +1,109 @@
+{
+  "observed": "2026-12-07",
+  "repo": "tvk-group/buildpulse",
+  "live_status": "INACTIVE",
+  "live_catalog_result": "Database is possibly not accessible at the moment",
+  "sources": [
+    {
+      "path": "supabase/migrations/130_revoke_direct_private_helper_execution.sql",
+      "local_path": "sources/130_revoke_direct_private_helper_execution.sql",
+      "blob_sha": "e95445634a5ce8726f0660260d2d4711f752a74d",
+      "url": "https://github.com/tvk-group/buildpulse/blob/eb85642dec105b36e53ff8ad3403aca3a5b5f2a3/supabase/migrations/130_revoke_direct_private_helper_execution.sql",
+      "byte_verified": true
+    },
+    {
+      "path": "supabase/migrations/130_social_private_authorization_boundary.sql",
+      "local_path": "sources/130_social_private_authorization_boundary.sql",
+      "blob_sha": "bac41666a4f5054afc09671cc56884cb8aecb250",
+      "url": "https://github.com/tvk-group/buildpulse/blob/eb85642dec105b36e53ff8ad3403aca3a5b5f2a3/supabase/migrations/130_social_private_authorization_boundary.sql",
+      "byte_verified": true
+    },
+    {
+      "path": "supabase/migrations/126_social_conversation_membership_rpc.sql",
+      "local_path": "sources/126_social_conversation_membership_rpc.sql",
+      "blob_sha": "64290f4848b413d7aa91ee873b26a44a847790cc",
+      "url": "https://github.com/tvk-group/buildpulse/blob/eb85642dec105b36e53ff8ad3403aca3a5b5f2a3/supabase/migrations/126_social_conversation_membership_rpc.sql",
+      "byte_verified": true
+    },
+    {
+      "path": "supabase/migrations/127_social_rpc_security_invoker.sql",
+      "local_path": "sources/127_social_rpc_security_invoker.sql",
+      "blob_sha": "7c854fd11f4f62664cedc9d2f25cb26dc4101492",
+      "url": "https://github.com/tvk-group/buildpulse/blob/eb85642dec105b36e53ff8ad3403aca3a5b5f2a3/supabase/migrations/127_social_rpc_security_invoker.sql",
+      "byte_verified": true
+    },
+    {
+      "path": "supabase/migrations/128_rate_limit_social_conversation_creation.sql",
+      "local_path": "sources/128_rate_limit_social_conversation_creation.sql",
+      "blob_sha": "96e5225b96b14cc2515759290dfccd291e540af4",
+      "url": "https://github.com/tvk-group/buildpulse/blob/eb85642dec105b36e53ff8ad3403aca3a5b5f2a3/supabase/migrations/128_rate_limit_social_conversation_creation.sql",
+      "byte_verified": true
+    },
+    {
+      "path": "supabase/migrations/122_repair_social_membership_rls_correlation.sql",
+      "local_path": "sources/122_repair_social_membership_rls_correlation.sql",
+      "blob_sha": "3fcc0845996643a37a5ee9c0537bc1b3011b06b3",
+      "url": "https://github.com/tvk-group/buildpulse/blob/eb85642dec105b36e53ff8ad3403aca3a5b5f2a3/supabase/migrations/122_repair_social_membership_rls_correlation.sql",
+      "byte_verified": true
+    },
+    {
+      "path": "supabase/migrations/131_private_session_inventory_boundary.sql",
+      "local_path": "sources/131_private_session_inventory_boundary.sql",
+      "blob_sha": "a47458f699f34204a692fdcab956fdd8ea32e21a",
+      "url": "https://github.com/tvk-group/buildpulse/blob/eb85642dec105b36e53ff8ad3403aca3a5b5f2a3/supabase/migrations/131_private_session_inventory_boundary.sql",
+      "byte_verified": true
+    },
+    {
+      "path": "supabase/migrations/090_buildpulse_social_core.sql",
+      "local_path": "sources/090_buildpulse_social_core.sql",
+      "blob_sha": "50d346f8b0748b981a8f4f1a86fdb4f1e612fb54",
+      "url": "https://github.com/tvk-group/buildpulse/blob/eb85642dec105b36e53ff8ad3403aca3a5b5f2a3/supabase/migrations/090_buildpulse_social_core.sql",
+      "byte_verified": true
+    },
+    {
+      "path": "supabase/migrations/102_buildpulse_social_rls_correctness.sql",
+      "local_path": "sources/102_buildpulse_social_rls_correctness.sql",
+      "blob_sha": "3d10d6f4e0344b37e57f9df02656f13e2da61cc0",
+      "url": "https://github.com/tvk-group/buildpulse/blob/eb85642dec105b36e53ff8ad3403aca3a5b5f2a3/supabase/migrations/102_buildpulse_social_rls_correctness.sql",
+      "byte_verified": true
+    },
+    {
+      "path": "supabase/migrations/127_harden_social_member_role_integrity.sql",
+      "local_path": "sources/127_harden_social_member_role_integrity.sql",
+      "blob_sha": "d423a0ff1657dccc2baa8caa37c3b0297de72fa5",
+      "url": "https://github.com/tvk-group/buildpulse/blob/eb85642dec105b36e53ff8ad3403aca3a5b5f2a3/supabase/migrations/127_harden_social_member_role_integrity.sql",
+      "byte_verified": true
+    },
+    {
+      "path": "supabase/migrations/125_harden_social_membership_join.sql",
+      "local_path": "sources/125_harden_social_membership_join.sql",
+      "blob_sha": "a810799105c44692e7c72071ab15495ef4728bc5",
+      "url": "https://github.com/tvk-group/buildpulse/blob/eb85642dec105b36e53ff8ad3403aca3a5b5f2a3/supabase/migrations/125_harden_social_membership_join.sql",
+      "byte_verified": true
+    },
+    {
+      "path": "src/app/api/social/conversations/route.ts",
+      "local_path": "sources/conversations-route.ts",
+      "blob_sha": "f69266b7e868bf4e8384a12ff4222c7a2debfaf7",
+      "url": "https://github.com/tvk-group/buildpulse/blob/eb85642dec105b36e53ff8ad3403aca3a5b5f2a3/src/app/api/social/conversations/route.ts",
+      "byte_verified": true
+    }
+  ],
+  "reviewed_candidate_commit": "eb85642dec105b36e53ff8ad3403aca3a5b5f2a3",
+  "reviewed_candidate_matching_paths": [
+    "supabase/migrations/130_revoke_direct_private_helper_execution.sql",
+    "supabase/migrations/130_social_private_authorization_boundary.sql",
+    "supabase/migrations/126_social_conversation_membership_rpc.sql",
+    "supabase/migrations/127_social_rpc_security_invoker.sql",
+    "supabase/migrations/128_rate_limit_social_conversation_creation.sql",
+    "supabase/migrations/122_repair_social_membership_rls_correlation.sql",
+    "supabase/migrations/131_private_session_inventory_boundary.sql",
+    "supabase/migrations/090_buildpulse_social_core.sql",
+    "supabase/migrations/102_buildpulse_social_rls_correctness.sql",
+    "supabase/migrations/127_harden_social_member_role_integrity.sql",
+    "supabase/migrations/125_harden_social_membership_join.sql",
+    "src/app/api/social/conversations/route.ts"
+  ],
+  "live_database_version": "17.12.0.000",
+  "all_archived_bytes_match_git_blobs": true
+}
