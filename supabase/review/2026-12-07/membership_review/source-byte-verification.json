@@ -1,0 +1,74 @@
+[
+  {
+    "path": "sources/130_revoke_direct_private_helper_execution.sql",
+    "sha": "e95445634a5ce8726f0660260d2d4711f752a74d",
+    "byte_length": 524,
+    "verified": true
+  },
+  {
+    "path": "sources/130_social_private_authorization_boundary.sql",
+    "sha": "bac41666a4f5054afc09671cc56884cb8aecb250",
+    "byte_length": 7438,
+    "verified": true
+  },
+  {
+    "path": "sources/126_social_conversation_membership_rpc.sql",
+    "sha": "64290f4848b413d7aa91ee873b26a44a847790cc",
+    "byte_length": 3356,
+    "verified": true
+  },
+  {
+    "path": "sources/127_social_rpc_security_invoker.sql",
+    "sha": "7c854fd11f4f62664cedc9d2f25cb26dc4101492",
+    "byte_length": 181,
+    "verified": true
+  },
+  {
+    "path": "sources/128_rate_limit_social_conversation_creation.sql",
+    "sha": "96e5225b96b14cc2515759290dfccd291e540af4",
+    "byte_length": 2509,
+    "verified": true
+  },
+  {
+    "path": "sources/122_repair_social_membership_rls_correlation.sql",
+    "sha": "3fcc0845996643a37a5ee9c0537bc1b3011b06b3",
+    "byte_length": 563,
+    "verified": true
+  },
+  {
+    "path": "sources/131_private_session_inventory_boundary.sql",
+    "sha": "a47458f699f34204a692fdcab956fdd8ea32e21a",
+    "byte_length": 1456,
+    "verified": true
+  },
+  {
+    "path": "sources/090_buildpulse_social_core.sql",
+    "sha": "50d346f8b0748b981a8f4f1a86fdb4f1e612fb54",
+    "byte_length": 2933,
+    "verified": true
+  },
+  {
+    "path": "sources/102_buildpulse_social_rls_correctness.sql",
+    "sha": "3d10d6f4e0344b37e57f9df02656f13e2da61cc0",
+    "byte_length": 3774,
+    "verified": true
+  },
+  {
+    "path": "sources/127_harden_social_member_role_integrity.sql",
+    "sha": "d423a0ff1657dccc2baa8caa37c3b0297de72fa5",
+    "byte_length": 1526,
+    "verified": true
+  },
+  {
+    "path": "sources/125_harden_social_membership_join.sql",
+    "sha": "a810799105c44692e7c72071ab15495ef4728bc5",
+    "byte_length": 624,
+    "verified": true
+  },
+  {
+    "path": "sources/conversations-route.ts",
+    "sha": "f69266b7e868bf4e8384a12ff4222c7a2debfaf7",
+    "byte_length": 2770,
+    "verified": true
+  }
+]

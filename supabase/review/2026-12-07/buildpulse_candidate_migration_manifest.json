@@ -1,0 +1,1522 @@
+{
+  "schema_version": 1,
+  "manifest_kind": "migration_source_manifest",
+  "source": {
+    "kind": "git_tree_response",
+    "snapshot": "candidate",
+    "source_ref_sha": "eb85642dec105b36e53ff8ad3403aca3a5b5f2a3",
+    "prefix": "supabase/migrations"
+  },
+  "file_list_sha256": "43c18c2dd6e79b97930e1f1341a5297e68ccd60fdd744a085bc30d91765d2dd8",
+  "file_count": 215,
+  "inventory_status": "BLOCKED",
+  "database_validation": "NOT_PERFORMED",
+  "note": "Source response SHA and individual Git blob hashes pin the supplied inventory. This is not a database backup, migration-history export, or replay certification.",
+  "files": [
+    {
+      "path": "supabase/migrations/024_buildpulse_intelligence.sql",
+      "version": "024",
+      "git_blob_sha": "78bc1d09d8936bd0fffe8a91cc37f1681f256cc7",
+      "sha256": null,
+      "size_bytes": 5523
+    },
+    {
+      "path": "supabase/migrations/025_buildpulse_operations.sql",
+      "version": "025",
+      "git_blob_sha": "bf9b23f071b040eaf170fd4e3e6aa7064833588a",
+      "sha256": null,
+      "size_bytes": 2752
+    },
+    {
+      "path": "supabase/migrations/026_buildpulse_acquisition.sql",
+      "version": "026",
+      "git_blob_sha": "6a10ab790600b62f5e45cd7ca4199fd1ace28a7f",
+      "sha256": null,
+      "size_bytes": 1614
+    },
+    {
+      "path": "supabase/migrations/027_buildpulse_source_items.sql",
+      "version": "027",
+      "git_blob_sha": "8fdfa1ce07cad7051c362473426ff0cc9709ab33",
+      "sha256": null,
+      "size_bytes": 1092
+    },
+    {
+      "path": "supabase/migrations/028_buildpulse_orchestration.sql",
+      "version": "028",
+      "git_blob_sha": "06c9ed4e442480d12fc9d8833dbef96e95d0307d",
+      "sha256": null,
+      "size_bytes": 918
+    },
+    {
+      "path": "supabase/migrations/029_buildpulse_delivery_idempotency.sql",
+      "version": "029",
+      "git_blob_sha": "c80d9208f08f0dd704105cd5cb64efd2d06de27e",
+      "sha256": null,
+      "size_bytes": 353
+    },
+    {
+      "path": "supabase/migrations/030_buildpulse_founder_review.sql",
+      "version": "030",
+      "git_blob_sha": "b188edd4002d5c31a15944b823d39d5217dd475f",
+      "sha256": null,
+      "size_bytes": 654
+    },
+    {
+      "path": "supabase/migrations/031_buildpulse_delivery_state.sql",
+      "version": "031",
+      "git_blob_sha": "35423a4f57c0b7c10b09f1f0ac891508b5d41cab",
+      "sha256": null,
+      "size_bytes": 577
+    },
+    {
+      "path": "supabase/migrations/032_buildpulse_archive_monetization.sql",
+      "version": "032",
+      "git_blob_sha": "f4ae0daa75aac78ae8bfc2c2e98914c81da70620",
+      "sha256": null,
+      "size_bytes": 2032
+    },
+    {
+      "path": "supabase/migrations/033_buildpulse_advertiser_portal.sql",
+      "version": "033",
+      "git_blob_sha": "16d2e6c23cae8e2d7634fe25259bbe3d5af1a33d",
+      "sha256": null,
+      "size_bytes": 3774
+    },
+    {
+      "path": "supabase/migrations/034_buildpulse_ad_inventory_seed.sql",
+      "version": "034",
+      "git_blob_sha": "103792ddb510ccb12bff56aa8607cf3b4bc82b66",
+      "sha256": null,
+      "size_bytes": 686
+    },
+    {
+      "path": "supabase/migrations/035_buildpulse_ad_booking_analytics.sql",
+      "version": "035",
+      "git_blob_sha": "71fc65200f04dad226bd4e04a11b41333f04cc27",
+      "sha256": null,
+      "size_bytes": 1888
+    },
+    {
+      "path": "supabase/migrations/036_buildpulse_founder_atomic_review.sql",
+      "version": "036",
+      "git_blob_sha": "a6e28f583cd72ebb74d143aeaed3b1a35af6f39a",
+      "sha256": null,
+      "size_bytes": 2017
+    },
+    {
+      "path": "supabase/migrations/037_buildpulse_dispatch_claim.sql",
+      "version": "037",
+      "git_blob_sha": "417e3af8992aa6b0426e9d382e3029deaed8a035",
+      "sha256": null,
+      "size_bytes": 1703
+    },
+    {
+      "path": "supabase/migrations/038_buildpulse_advertiser_write_hardening.sql",
+      "version": "038",
+      "git_blob_sha": "4ca646c31bb3cbf3b1c3c4c7206fe7a837267c14",
+      "sha256": null,
+      "size_bytes": 3093
+    },
+    {
+      "path": "supabase/migrations/039_buildpulse_ad_payment_creative_evidence.sql",
+      "version": "039",
+      "git_blob_sha": "27333857f7c21b7fdcf75806b8fc3578fe3ecbb0",
+      "sha256": null,
+      "size_bytes": 2490
+    },
+    {
+      "path": "supabase/migrations/040_buildpulse_remove_privileged_ad_rpc.sql",
+      "version": "040",
+      "git_blob_sha": "23108e3d6e8e1a21a383d2dbdab4bea54e2ffece",
+      "sha256": null,
+      "size_bytes": 525
+    },
+    {
+      "path": "supabase/migrations/041_buildpulse_immutable_pdf_archive.sql",
+      "version": "041",
+      "git_blob_sha": "9c584b6e86d378fe7d0159b37fd28f7ab0421600",
+      "sha256": null,
+      "size_bytes": 1289
+    },
+    {
+      "path": "supabase/migrations/042_buildpulse_correction_metadata.sql",
+      "version": "042",
+      "git_blob_sha": "0e42ce0ea425555c392b590707d5d99c98b0060c",
+      "sha256": null,
+      "size_bytes": 495
+    },
+    {
+      "path": "supabase/migrations/043_buildpulse_advisor_performance.sql",
+      "version": "043",
+      "git_blob_sha": "30b32d74b4682653547b3fb48909420593b5a433",
+      "sha256": null,
+      "size_bytes": 2778
+    },
+    {
+      "path": "supabase/migrations/044_buildpulse_server_only_advertiser_profile_writes.sql",
+      "version": "044",
+      "git_blob_sha": "54ef6273ccb165891056238a241c2f6c668514f3",
+      "sha256": null,
+      "size_bytes": 280
+    },
+    {
+      "path": "supabase/migrations/045_buildpulse_private_ad_creative_storage.sql",
+      "version": "045",
+      "git_blob_sha": "a4a58fbeecd67a6b891706ad5efebd786292d088",
+      "sha256": null,
+      "size_bytes": 1051
+    },
+    {
+      "path": "supabase/migrations/046_buildpulse_ad_crypto_quotes.sql",
+      "version": "046",
+      "git_blob_sha": "cb7fc04ef1bda68155db7c4e276b78f59a1bb432",
+      "sha256": null,
+      "size_bytes": 1566
+    },
+    {
+      "path": "supabase/migrations/047_buildpulse_seed_primary_sources.sql",
+      "version": "047",
+      "git_blob_sha": "3c58826983ed68eb0760769657ad25c909686be6",
+      "sha256": null,
+      "size_bytes": 891
+    },
+    {
+      "path": "supabase/migrations/048_buildpulse_story_verification_evidence.sql",
+      "version": "048",
+      "git_blob_sha": "a0b174a3564cb677f3ea25b3aa2b6a41a2d3d50c",
+      "sha256": null,
+      "size_bytes": 1149
+    },
+    {
+      "path": "supabase/migrations/049_buildpulse_lock_sent_artifacts.sql",
+      "version": "049",
+      "git_blob_sha": "da46874c49b525a153d92e184e5d57661a74560d",
+      "sha256": null,
+      "size_bytes": 1073
+    },
+    {
+      "path": "supabase/migrations/050_buildpulse_archive_fulltext_search.sql",
+      "version": "050",
+      "git_blob_sha": "2805596cebaa9d78a52025d090eb5ce24d549892",
+      "sha256": null,
+      "size_bytes": 1358
+    },
+    {
+      "path": "supabase/migrations/051_buildpulse_payment_confirmation_policy.sql",
+      "version": "051",
+      "git_blob_sha": "89674a826d1b0c8ec3cefe3618963ec44d2de4b6",
+      "sha256": null,
+      "size_bytes": 165
+    },
+    {
+      "path": "supabase/migrations/052_buildpulse_advisor_security_hardening.sql",
+      "version": "052",
+      "git_blob_sha": "99bef1843e5f46774a72e0481cecfd78d8a45a15",
+      "sha256": null,
+      "size_bytes": 1399
+    },
+    {
+      "path": "supabase/migrations/053_buildpulse_verified_story_provenance.sql",
+      "version": "053",
+      "git_blob_sha": "22d1c1b7aa3aa608336c012b6fe854b25c427964",
+      "sha256": null,
+      "size_bytes": 680
+    },
+    {
+      "path": "supabase/migrations/054_buildpulse_atomic_story_verification.sql",
+      "version": "054",
+      "git_blob_sha": "6ae5b42c3e158b63cc9c8e7777f4dac25c24298b",
+      "sha256": null,
+      "size_bytes": 1617
+    },
+    {
+      "path": "supabase/migrations/055_buildpulse_story_dedup_constraints.sql",
+      "version": "055",
+      "git_blob_sha": "c6202c66b7806af968fe41cd790c299159bd3be7",
+      "sha256": null,
+      "size_bytes": 213
+    },
+    {
+      "path": "supabase/migrations/056_buildpulse_atomic_verification_audit.sql",
+      "version": "056",
+      "git_blob_sha": "c0d5876800c24d4a5883d7cb3b58306ee40c7377",
+      "sha256": null,
+      "size_bytes": 1968
+    },
+    {
+      "path": "supabase/migrations/057_buildpulse_atomic_story_rejection.sql",
+      "version": "057",
+      "git_blob_sha": "600495c47fb89aa4f274edfa63a7db3fcd264b32",
+      "sha256": null,
+      "size_bytes": 1181
+    },
+    {
+      "path": "supabase/migrations/058_buildpulse_edition_generation_lock.sql",
+      "version": "058",
+      "git_blob_sha": "8815dd046ef365d85e27c22945f38ee19effe527",
+      "sha256": null,
+      "size_bytes": 222
+    },
+    {
+      "path": "supabase/migrations/059_buildpulse_ad_inventory_exclusion.sql",
+      "version": "059",
+      "git_blob_sha": "6559878c1806c5ca6a244deffd21f56bedcbb422",
+      "sha256": null,
+      "size_bytes": 406
+    },
+    {
+      "path": "supabase/migrations/060_buildpulse_atomic_ad_scheduling.sql",
+      "version": "060",
+      "git_blob_sha": "aa7dc3a1d7f0ee22af5664cd651abcfee7a2c724",
+      "sha256": null,
+      "size_bytes": 1428
+    },
+    {
+      "path": "supabase/migrations/061_buildpulse_creative_reviewer.sql",
+      "version": "061",
+      "git_blob_sha": "294faef630b043f287b65a645f6ff967cdb2a9b6",
+      "sha256": null,
+      "size_bytes": 78
+    },
+    {
+      "path": "supabase/migrations/062_buildpulse_generation_key_unique.sql",
+      "version": "062",
+      "git_blob_sha": "f0e0bec1a2f17b333a944a702194dd46c77ae850",
+      "sha256": null,
+      "size_bytes": 157
+    },
+    {
+      "path": "supabase/migrations/063_buildpulse_edition_generation_observability.sql",
+      "version": "063",
+      "git_blob_sha": "0f036db7a6fc5052b10c27d33a14b15b50537ab2",
+      "sha256": null,
+      "size_bytes": 1598
+    },
+    {
+      "path": "supabase/migrations/064_buildpulse_job_run_ledger.sql",
+      "version": "064",
+      "git_blob_sha": "cd6b3e68ea9617a12bdf83236d7223d9fadc1e29",
+      "sha256": null,
+      "size_bytes": 553
+    },
+    {
+      "path": "supabase/migrations/065_buildpulse_source_diversification.sql",
+      "version": "065",
+      "git_blob_sha": "fa2b2cbf097c9ae9a4a2520c6c47e8be6ffc1b55",
+      "sha256": null,
+      "size_bytes": 942
+    },
+    {
+      "path": "supabase/migrations/066_buildpulse_job_ledger_service_grants.sql",
+      "version": "066",
+      "git_blob_sha": "9895209e1217fa7f9eeca738e96d5d071bf33493",
+      "sha256": null,
+      "size_bytes": 344
+    },
+    {
+      "path": "supabase/migrations/066_buildpulse_private_archive_bucket.sql",
+      "version": "066",
+      "git_blob_sha": "9d8d04567a4093bd327a2a73b17073765579c44d",
+      "sha256": null,
+      "size_bytes": 303
+    },
+    {
+      "path": "supabase/migrations/067_buildpulse_exclusive_generation_claim.sql",
+      "version": "067",
+      "git_blob_sha": "df0d964a10a765f9d769e9bfb0773f3be91b4f31",
+      "sha256": null,
+      "size_bytes": 1640
+    },
+    {
+      "path": "supabase/migrations/068_buildpulse_brevo_bounded_send_retry.sql",
+      "version": "068",
+      "git_blob_sha": "c6c252a2c67ee256fcf5975c433da0a452c72272",
+      "sha256": null,
+      "size_bytes": 504
+    },
+    {
+      "path": "supabase/migrations/069_buildpulse_unified_billing.sql",
+      "version": "069",
+      "git_blob_sha": "da57eed842fc3464d66592349181c9fb2656c279",
+      "sha256": null,
+      "size_bytes": 2085
+    },
+    {
+      "path": "supabase/migrations/070_buildpulse_stripe_payment_links.sql",
+      "version": "070",
+      "git_blob_sha": "9d45f97c7cca40a1130af892f12932eedfa8448b",
+      "sha256": null,
+      "size_bytes": 648
+    },
+    {
+      "path": "supabase/migrations/071_buildpulse_private_payment_settings.sql",
+      "version": "071",
+      "git_blob_sha": "5ed198fc17fa07e6a5a62e1233ea38a3e4f66cc9",
+      "sha256": null,
+      "size_bytes": 853
+    },
+    {
+      "path": "supabase/migrations/072_buildpulse_advertiser_write_rls.sql",
+      "version": "072",
+      "git_blob_sha": "994058e498e3d967f201c20e7a459b8678dcbd3d",
+      "sha256": null,
+      "size_bytes": 2414
+    },
+    {
+      "path": "supabase/migrations/073_buildpulse_creative_upload_rls.sql",
+      "version": "073",
+      "git_blob_sha": "c6509b1b4085d9f0df69c63df4f2d3e3c0bb3a19",
+      "sha256": null,
+      "size_bytes": 1885
+    },
+    {
+      "path": "supabase/migrations/0745_buildpulse_standalone_admin_roles.sql",
+      "version": "0745",
+      "git_blob_sha": "9f57b39e8923e28353ad349be4ad4a83e096aef5",
+      "sha256": null,
+      "size_bytes": 620
+    },
+    {
+      "path": "supabase/migrations/074_buildpulse_public_ad_runtime.sql",
+      "version": "074",
+      "git_blob_sha": "59fe2100be5093e54b3aa705a41fcefc23be756d",
+      "sha256": null,
+      "size_bytes": 1676
+    },
+    {
+      "path": "supabase/migrations/075_buildpulse_admin_ad_control.sql",
+      "version": "075",
+      "git_blob_sha": "457c6fcdf6b8846634e89e3be7801ef0dcae712c",
+      "sha256": null,
+      "size_bytes": 10256
+    },
+    {
+      "path": "supabase/migrations/076_buildpulse_ad_activation_cron.sql",
+      "version": "076",
+      "git_blob_sha": "4acf03da82a83c9bbf0989aaba0ca2ddedfd1033",
+      "sha256": null,
+      "size_bytes": 394
+    },
+    {
+      "path": "supabase/migrations/077_buildpulse_admin_creative_preview.sql",
+      "version": "077",
+      "git_blob_sha": "44f9535a5d61b4d40c576169ba5c0c45e8ebbba7",
+      "sha256": null,
+      "size_bytes": 554
+    },
+    {
+      "path": "supabase/migrations/078_buildpulse_remove_exposed_definer_rpcs.sql",
+      "version": "078",
+      "git_blob_sha": "dca2e2d97b963ed505599bb770ecade908e8feae",
+      "sha256": null,
+      "size_bytes": 1080
+    },
+    {
+      "path": "supabase/migrations/079_buildpulse_web_publication_state.sql",
+      "version": "079",
+      "git_blob_sha": "3ebbcb52d680e6e097ec9c36f2ad95870bf13fa4",
+      "sha256": null,
+      "size_bytes": 2530
+    },
+    {
+      "path": "supabase/migrations/080_buildpulse_retire_public_archive_rpc.sql",
+      "version": "080",
+      "git_blob_sha": "8f1ddc202ade385e73b2bc4324560c1a1805fab5",
+      "sha256": null,
+      "size_bytes": 214
+    },
+    {
+      "path": "supabase/migrations/081_buildpulse_subscriber_security.sql",
+      "version": "081",
+      "git_blob_sha": "dde3dcd16bb9e7745ace32c340d62767bc3c0aae",
+      "sha256": null,
+      "size_bytes": 492
+    },
+    {
+      "path": "supabase/migrations/082_buildpulse_security_performance_cleanup.sql",
+      "version": "082",
+      "git_blob_sha": "feb5e17cb4edc6b5ae94c667d4d1c25c8c473156",
+      "sha256": null,
+      "size_bytes": 397
+    },
+    {
+      "path": "supabase/migrations/083_buildpulse_contributor_submissions.sql",
+      "version": "083",
+      "git_blob_sha": "ed488d51adc1186dee4b9bcc1eea890fa05b52ea",
+      "sha256": null,
+      "size_bytes": 2096
+    },
+    {
+      "path": "supabase/migrations/085_buildpulse_sovra_contributor_precheck.sql",
+      "version": "085",
+      "git_blob_sha": "1851a6af4e5adcdcbc8a8da1df7e7116b1777323",
+      "sha256": null,
+      "size_bytes": 718
+    },
+    {
+      "path": "supabase/migrations/086_buildpulse_art_creator_submissions.sql",
+      "version": "086",
+      "git_blob_sha": "bfe0d96068172f65987a3a798a6e0c77de7f64fa",
+      "sha256": null,
+      "size_bytes": 2303
+    },
+    {
+      "path": "supabase/migrations/087_buildpulse_marketplace_connections_core.sql",
+      "version": "087",
+      "git_blob_sha": "4f79c3343231bc28b26f82e7374f47955c9b7516",
+      "sha256": null,
+      "size_bytes": 5226
+    },
+    {
+      "path": "supabase/migrations/088_buildpulse_ad_catalog_reconciliation.sql",
+      "version": "088",
+      "git_blob_sha": "3badd56a94e48dfed4a931836bffcc2a1a67f156",
+      "sha256": null,
+      "size_bytes": 1400
+    },
+    {
+      "path": "supabase/migrations/089_buildpulse_intelligence_subscriptions.sql",
+      "version": "089",
+      "git_blob_sha": "077f47a0caef9f8e8097e627de58ad25447cea87",
+      "sha256": null,
+      "size_bytes": 2316
+    },
+    {
+      "path": "supabase/migrations/090_buildpulse_social_core.sql",
+      "version": "090",
+      "git_blob_sha": "50d346f8b0748b981a8f4f1a86fdb4f1e612fb54",
+      "sha256": null,
+      "size_bytes": 2933
+    },
+    {
+      "path": "supabase/migrations/091_buildpulse_social_agents_ads.sql",
+      "version": "091",
+      "git_blob_sha": "4db8661dfed2287c4df17b2fcdb1d12ae6e63ffe",
+      "sha256": null,
+      "size_bytes": 2568
+    },
+    {
+      "path": "supabase/migrations/092_buildpulse_crypto_agility.sql",
+      "version": "092",
+      "git_blob_sha": "f17fe4c1845f49e4d9f720beeb8127e7317922d4",
+      "sha256": null,
+      "size_bytes": 1380
+    },
+    {
+      "path": "supabase/migrations/093_buildpulse_accounting_core.sql",
+      "version": "093",
+      "git_blob_sha": "f87cf081fb6d1d73561249e4db4183678322db75",
+      "sha256": null,
+      "size_bytes": 6327
+    },
+    {
+      "path": "supabase/migrations/094_buildpulse_accounting_reports.sql",
+      "version": "094",
+      "git_blob_sha": "a3087c8121296669979de16b1f3fd8fdcb8bb266",
+      "sha256": null,
+      "size_bytes": 1881
+    },
+    {
+      "path": "supabase/migrations/095_buildpulse_subscription_plan_rls.sql",
+      "version": "095",
+      "git_blob_sha": "4c9922accfbf43df4b05519438ff950d8c15d623",
+      "sha256": null,
+      "size_bytes": 325
+    },
+    {
+      "path": "supabase/migrations/096_buildpulse_workforce_access.sql",
+      "version": "096",
+      "git_blob_sha": "999fb481eadffcb91b8a3c6dee3d7d41ccbd2d42",
+      "sha256": null,
+      "size_bytes": 2718
+    },
+    {
+      "path": "supabase/migrations/097_buildpulse_agent_control_plane.sql",
+      "version": "097",
+      "git_blob_sha": "af2b3069a75a204e8d63f1e4c521d9c3043dd615",
+      "sha256": null,
+      "size_bytes": 4330
+    },
+    {
+      "path": "supabase/migrations/098_buildpulse_local_news_localization.sql",
+      "version": "098",
+      "git_blob_sha": "9d905361afad203e0b30b7d372fc11ed53653dc8",
+      "sha256": null,
+      "size_bytes": 1688
+    },
+    {
+      "path": "supabase/migrations/099_buildpulse_agent_schedules.sql",
+      "version": "099",
+      "git_blob_sha": "61581a0271b0561f70b22b97d9d3028aa269e4ac",
+      "sha256": null,
+      "size_bytes": 1854
+    },
+    {
+      "path": "supabase/migrations/099_buildpulse_social_workforce_hardening.sql",
+      "version": "099",
+      "git_blob_sha": "a7597db9db0ce9f1a4c5ff3d1e9dff0c93ddead0",
+      "sha256": null,
+      "size_bytes": 14875
+    },
+    {
+      "path": "supabase/migrations/100_buildpulse_performance_rls_cleanup.sql",
+      "version": "100",
+      "git_blob_sha": "a519b54823b7e9fb6156513db7d98ff4241ecd1a",
+      "sha256": null,
+      "size_bytes": 4455
+    },
+    {
+      "path": "supabase/migrations/100_buildpulse_technology_editorial_agent.sql",
+      "version": "100",
+      "git_blob_sha": "e4d612ec39ec85a051c93d45ce5d780204718bd6",
+      "sha256": null,
+      "size_bytes": 2422
+    },
+    {
+      "path": "supabase/migrations/101_buildpulse_accounting_document_sequence.sql",
+      "version": "101",
+      "git_blob_sha": "f315451ecf741d0871e7f951ddeff175243e9779",
+      "sha256": null,
+      "size_bytes": 1686
+    },
+    {
+      "path": "supabase/migrations/101_buildpulse_ad_payment_link_reconciliation.sql",
+      "version": "101",
+      "git_blob_sha": "0f8bc9764920dfe125f211e09ba924ead968bd96",
+      "sha256": null,
+      "size_bytes": 1016
+    },
+    {
+      "path": "supabase/migrations/101_buildpulse_technology_publication_gate.sql",
+      "version": "101",
+      "git_blob_sha": "bd55887b1bce145eabc306c819cede86d0ba8489",
+      "sha256": null,
+      "size_bytes": 2359
+    },
+    {
+      "path": "supabase/migrations/102_buildpulse_social_rls_correctness.sql",
+      "version": "102",
+      "git_blob_sha": "3d10d6f4e0344b37e57f9df02656f13e2da61cc0",
+      "sha256": null,
+      "size_bytes": 3774
+    },
+    {
+      "path": "supabase/migrations/103_buildpulse_agent_schedule_claims.sql",
+      "version": "103",
+      "git_blob_sha": "ed3c884f2f7a81c8e0d7e72b6a1121cf0b792e71",
+      "sha256": null,
+      "size_bytes": 2449
+    },
+    {
+      "path": "supabase/migrations/103_buildpulse_event_surface_grants.sql",
+      "version": "103",
+      "git_blob_sha": "6843246177396d17974d1f771228bd35c83eea6e",
+      "sha256": null,
+      "size_bytes": 593
+    },
+    {
+      "path": "supabase/migrations/104_buildpulse_anadolu_news_sources.sql",
+      "version": "104",
+      "git_blob_sha": "9106fe86156a3ce6202e3df331bf52e3b9b7f7d3",
+      "sha256": null,
+      "size_bytes": 647
+    },
+    {
+      "path": "supabase/migrations/104_buildpulse_paid_invoice_journal.sql",
+      "version": "104",
+      "git_blob_sha": "167bd17b90ea5ebdcc9a88c99067c2941cdde790",
+      "sha256": null,
+      "size_bytes": 2146
+    },
+    {
+      "path": "supabase/migrations/104_buildpulse_source_geography_seed.sql",
+      "version": "104",
+      "git_blob_sha": "6249fa776524351d8e249fb877c53adc567e1eb8",
+      "sha256": null,
+      "size_bytes": 524
+    },
+    {
+      "path": "supabase/migrations/105_buildpulse_ai_usage_budget_governance.sql",
+      "version": "105",
+      "git_blob_sha": "469dc08782ef17fe9dee61dad275480c603f2465",
+      "sha256": null,
+      "size_bytes": 1495
+    },
+    {
+      "path": "supabase/migrations/105_buildpulse_social_comments.sql",
+      "version": "105",
+      "git_blob_sha": "c1b4e0be56bbc8b1ce2c6fdb49bd6636f2ca682c",
+      "sha256": null,
+      "size_bytes": 1036
+    },
+    {
+      "path": "supabase/migrations/106_buildpulse_billing_identity_evidence.sql",
+      "version": "106",
+      "git_blob_sha": "059e15d61d6ee9402fc35803b86e29008cc624f6",
+      "sha256": null,
+      "size_bytes": 2137
+    },
+    {
+      "path": "supabase/migrations/106_buildpulse_social_report_review.sql",
+      "version": "106",
+      "git_blob_sha": "a18d00c01956f3749fed859213e5e84ba460ad96",
+      "sha256": null,
+      "size_bytes": 680
+    },
+    {
+      "path": "supabase/migrations/107_buildpulse_workforce_invitations.sql",
+      "version": "107",
+      "git_blob_sha": "876a48cb4ad4f914c13225bad13cd4765bdd1698",
+      "sha256": null,
+      "size_bytes": 1300
+    },
+    {
+      "path": "supabase/migrations/107_restrict_agent_scheduler_rpc_execution.sql",
+      "version": "107",
+      "git_blob_sha": "113ec637a4103ca624ecdc13a0092d5caa1bf6ac",
+      "sha256": null,
+      "size_bytes": 1128
+    },
+    {
+      "path": "supabase/migrations/108_buildpulse_crypto_inventory_seed.sql",
+      "version": "108",
+      "git_blob_sha": "cee58dfc8b49e9f1ddc2ca3a2fea13ef76dc1089",
+      "sha256": null,
+      "size_bytes": 2458
+    },
+    {
+      "path": "supabase/migrations/108_restrict_accounting_security_definer_functions.sql",
+      "version": "108",
+      "git_blob_sha": "cf185d6b008401451d9827adcd887d059fc0f1da",
+      "sha256": null,
+      "size_bytes": 844
+    },
+    {
+      "path": "supabase/migrations/109_buildpulse_ad_refund_credit_notes.sql",
+      "version": "109",
+      "git_blob_sha": "f2a6d5a80b633d32b6bc3cc7d27cb61a7c2c3229",
+      "sha256": null,
+      "size_bytes": 3132
+    },
+    {
+      "path": "supabase/migrations/110_buildpulse_crypto_accounting_evidence.sql",
+      "version": "110",
+      "git_blob_sha": "2fc19e5e6a85aff2d015db3af2887206b31960a6",
+      "sha256": null,
+      "size_bytes": 2128
+    },
+    {
+      "path": "supabase/migrations/110_buildpulse_social_comments_parent_index.sql",
+      "version": "110",
+      "git_blob_sha": "8097e96903093f33c0b7aea437de96a27a082f68",
+      "sha256": null,
+      "size_bytes": 106
+    },
+    {
+      "path": "supabase/migrations/111_atomic_crypto_ad_settlement.sql",
+      "version": "111",
+      "git_blob_sha": "4964f87b3c19dea0bfa20d78738ed780827b889c",
+      "sha256": null,
+      "size_bytes": 4037
+    },
+    {
+      "path": "supabase/migrations/112_schedule_secure_supabase_news_ingestion.sql",
+      "version": "112",
+      "git_blob_sha": "86a40d0d35e3ebb11c27fa8ca012d587246d4d22",
+      "sha256": null,
+      "size_bytes": 893
+    },
+    {
+      "path": "supabase/migrations/113_replace_broken_anadolu_feeds_with_trt_rss.sql",
+      "version": "113",
+      "git_blob_sha": "4c5ceedb8bc0fc416b6a1f062481c282c457d911",
+      "sha256": null,
+      "size_bytes": 1161
+    },
+    {
+      "path": "supabase/migrations/114_buildpulse_subscription_preference_events.sql",
+      "version": "114",
+      "git_blob_sha": "2bb32c4d8c18c5955aa96a11d538d4f108e762c3",
+      "sha256": null,
+      "size_bytes": 1115
+    },
+    {
+      "path": "supabase/migrations/114_claim_authenticated_subscription_entitlements.sql",
+      "version": "114",
+      "git_blob_sha": "dc6bffb6a2000805404c918bfb5413e12b1d9f93",
+      "sha256": null,
+      "size_bytes": 1228
+    },
+    {
+      "path": "supabase/migrations/115_buildpulse_accounting_foreign_key_indexes.sql",
+      "version": "115",
+      "git_blob_sha": "d3b863ed8adb1fb3e16e7db9fe667a8af52d9ac5",
+      "sha256": null,
+      "size_bytes": 480
+    },
+    {
+      "path": "supabase/migrations/115_buildpulse_newsroom_cases_and_publication_control.sql",
+      "version": "115",
+      "git_blob_sha": "d3d46bfe889ed91a7ff5fafc598f86f4c7e0a694",
+      "sha256": null,
+      "size_bytes": 2083
+    },
+    {
+      "path": "supabase/migrations/116_buildpulse_social_appeals_fk_indexes.sql",
+      "version": "116",
+      "git_blob_sha": "7d905fbb664109bad9f32cae8c36895c6a7af054",
+      "sha256": null,
+      "size_bytes": 445
+    },
+    {
+      "path": "supabase/migrations/116_buildpulse_social_safety_review_index.sql",
+      "version": "116",
+      "git_blob_sha": "2afebed6eaf74d0f4aa82060a9eb9a4a132f5d32",
+      "sha256": null,
+      "size_bytes": 125
+    },
+    {
+      "path": "supabase/migrations/116_buildpulse_workforce_access_reviews.sql",
+      "version": "116",
+      "git_blob_sha": "0ee89358e9ad90e3ee9222ef9d0a5f7c1ddfa0e7",
+      "sha256": null,
+      "size_bytes": 1021
+    },
+    {
+      "path": "supabase/migrations/116_server_only_subscription_entitlement_claim.sql",
+      "version": "116",
+      "git_blob_sha": "7638ab5a1e73076c8a80c82c2150a7a35796a30a",
+      "sha256": null,
+      "size_bytes": 1281
+    },
+    {
+      "path": "supabase/migrations/117_buildpulse_editorial_cases.sql",
+      "version": "117",
+      "git_blob_sha": "7bc1312c1b48b2f7a1ef19d3f362dc505565e876",
+      "sha256": null,
+      "size_bytes": 193
+    },
+    {
+      "path": "supabase/migrations/117_buildpulse_social_appeals.sql",
+      "version": "117",
+      "git_blob_sha": "d28201953a0f4f2d1083d54265e985929b7ac2d4",
+      "sha256": null,
+      "size_bytes": 1254
+    },
+    {
+      "path": "supabase/migrations/118_buildpulse_new_workflow_foreign_key_indexes.sql",
+      "version": "118",
+      "git_blob_sha": "006cef93b79cc268a45dff5eecc70004679b35dd",
+      "sha256": null,
+      "size_bytes": 351
+    },
+    {
+      "path": "supabase/migrations/118_buildpulse_technology_topics_rescope.sql",
+      "version": "118",
+      "git_blob_sha": "db0de9987bf88546c7e83b2a8d6a2a650a97a3e1",
+      "sha256": null,
+      "size_bytes": 419
+    },
+    {
+      "path": "supabase/migrations/119_buildpulse_contributor_stripe_binding.sql",
+      "version": "119",
+      "git_blob_sha": "7f4cbab40ecea6bfaac8a9c3813341e413a514d7",
+      "sha256": null,
+      "size_bytes": 511
+    },
+    {
+      "path": "supabase/migrations/120_buildpulse_ai_prompt_registry.sql",
+      "version": "120",
+      "git_blob_sha": "3b27c18866fc6361309fb43cd8111b61113431a7",
+      "sha256": null,
+      "size_bytes": 3124
+    },
+    {
+      "path": "supabase/migrations/120_buildpulse_billing_least_privilege.sql",
+      "version": "120",
+      "git_blob_sha": "48f4751caf69141ea4bcea544567af2ec373adc8",
+      "sha256": null,
+      "size_bytes": 831
+    },
+    {
+      "path": "supabase/migrations/121_buildpulse_ai_evaluation_runs.sql",
+      "version": "121",
+      "git_blob_sha": "b1083e268bd6d14870c6a9d3c57233c32155841f",
+      "sha256": null,
+      "size_bytes": 1232
+    },
+    {
+      "path": "supabase/migrations/121_buildpulse_payment_table_least_privilege.sql",
+      "version": "121",
+      "git_blob_sha": "0bd6d1b3fc05970e708a06bbf68928c36164020d",
+      "sha256": null,
+      "size_bytes": 705
+    },
+    {
+      "path": "supabase/migrations/122_buildpulse_credit_note_journal.sql",
+      "version": "122",
+      "git_blob_sha": "a94b16bfa67b31a47a0dff5a341e5e9132cea1f4",
+      "sha256": null,
+      "size_bytes": 2166
+    },
+    {
+      "path": "supabase/migrations/122_buildpulse_marketplace_inquiries.sql",
+      "version": "122",
+      "git_blob_sha": "db597486d68076299ed61e435a95f045dc86f1c9",
+      "sha256": null,
+      "size_bytes": 1527
+    },
+    {
+      "path": "supabase/migrations/122_repair_social_membership_rls_correlation.sql",
+      "version": "122",
+      "git_blob_sha": "3fcc0845996643a37a5ee9c0537bc1b3011b06b3",
+      "sha256": null,
+      "size_bytes": 563
+    },
+    {
+      "path": "supabase/migrations/123_marketplace_inquiry_rls_insert.sql",
+      "version": "123",
+      "git_blob_sha": "a12082b4486006e8be770fe74289e8662908921d",
+      "sha256": null,
+      "size_bytes": 630
+    },
+    {
+      "path": "supabase/migrations/124_optimize_marketplace_service_crypto.sql",
+      "version": "124",
+      "git_blob_sha": "6866f0ce4ecb36c0b0f70af189da4806ccbbcf19",
+      "sha256": null,
+      "size_bytes": 483
+    },
+    {
+      "path": "supabase/migrations/125_harden_social_membership_join.sql",
+      "version": "125",
+      "git_blob_sha": "a810799105c44692e7c72071ab15495ef4728bc5",
+      "sha256": null,
+      "size_bytes": 624
+    },
+    {
+      "path": "supabase/migrations/126_social_conversation_membership_rpc.sql",
+      "version": "126",
+      "git_blob_sha": "64290f4848b413d7aa91ee873b26a44a847790cc",
+      "sha256": null,
+      "size_bytes": 3356
+    },
+    {
+      "path": "supabase/migrations/127_harden_social_member_role_integrity.sql",
+      "version": "127",
+      "git_blob_sha": "d423a0ff1657dccc2baa8caa37c3b0297de72fa5",
+      "sha256": null,
+      "size_bytes": 1526
+    },
+    {
+      "path": "supabase/migrations/127_social_rpc_security_invoker.sql",
+      "version": "127",
+      "git_blob_sha": "7c854fd11f4f62664cedc9d2f25cb26dc4101492",
+      "sha256": null,
+      "size_bytes": 181
+    },
+    {
+      "path": "supabase/migrations/128_rate_limit_social_conversation_creation.sql",
+      "version": "128",
+      "git_blob_sha": "96e5225b96b14cc2515759290dfccd291e540af4",
+      "sha256": null,
+      "size_bytes": 2509
+    },
+    {
+      "path": "supabase/migrations/128_social_member_invite_rls.sql",
+      "version": "128",
+      "git_blob_sha": "9f0658a6e2a8ba1c06d860b211c9970155aed38d",
+      "sha256": null,
+      "size_bytes": 459
+    },
+    {
+      "path": "supabase/migrations/129_authenticated_session_inventory.sql",
+      "version": "129",
+      "git_blob_sha": "f18600d05f961f110844432c2ce5aa2dbca2303a",
+      "sha256": null,
+      "size_bytes": 982
+    },
+    {
+      "path": "supabase/migrations/129_social_direct_peer_insert_rls.sql",
+      "version": "129",
+      "git_blob_sha": "adbee5f40b5968257fe3adcf127c7af9d53bae3a",
+      "sha256": null,
+      "size_bytes": 364
+    },
+    {
+      "path": "supabase/migrations/130_account_deletion_requests.sql",
+      "version": "130",
+      "git_blob_sha": "98f6b58499effcce20bfa20576330da0a6cce825",
+      "sha256": null,
+      "size_bytes": 1344
+    },
+    {
+      "path": "supabase/migrations/130_revoke_direct_private_helper_execution.sql",
+      "version": "130",
+      "git_blob_sha": "e95445634a5ce8726f0660260d2d4711f752a74d",
+      "sha256": null,
+      "size_bytes": 524
+    },
+    {
+      "path": "supabase/migrations/130_social_private_authorization_boundary.sql",
+      "version": "130",
+      "git_blob_sha": "bac41666a4f5054afc09671cc56884cb8aecb250",
+      "sha256": null,
+      "size_bytes": 7438
+    },
+    {
+      "path": "supabase/migrations/131_marketplace_safety_reports.sql",
+      "version": "131",
+      "git_blob_sha": "d50ad7d6294ee239c4dd48b095c328660d8cfc04",
+      "sha256": null,
+      "size_bytes": 1255
+    },
+    {
+      "path": "supabase/migrations/131_private_session_inventory_boundary.sql",
+      "version": "131",
+      "git_blob_sha": "a47458f699f34204a692fdcab956fdd8ea32e21a",
+      "sha256": null,
+      "size_bytes": 1456
+    },
+    {
+      "path": "supabase/migrations/131_subscriber_delivery_timezone.sql",
+      "version": "131",
+      "git_blob_sha": "2dc8afdbb68f6840ed32b90b01679e252e45bbbc",
+      "sha256": null,
+      "size_bytes": 396
+    },
+    {
+      "path": "supabase/migrations/132_retention_aware_account_deletion.sql",
+      "version": "132",
+      "git_blob_sha": "0f0f78b6bd9d5da861668c4c5ff53bbf7bdd6e50",
+      "sha256": null,
+      "size_bytes": 5174
+    },
+    {
+      "path": "supabase/migrations/133_schedule_account_deletion_processor.sql",
+      "version": "133",
+      "git_blob_sha": "23a179547725e67c8065f84e6ce8310345393f17",
+      "sha256": null,
+      "size_bytes": 134
+    },
+    {
+      "path": "supabase/migrations/134_dedicated_edition_scheduler_secret.sql",
+      "version": "134",
+      "git_blob_sha": "47e31ad5b6642b76b03b41f42d34518391eeac06",
+      "sha256": null,
+      "size_bytes": 689
+    },
+    {
+      "path": "supabase/migrations/135_schedule_ai_evaluations.sql",
+      "version": "135",
+      "git_blob_sha": "088c1d8a929365c2493df86ac2568948968a8567",
+      "sha256": null,
+      "size_bytes": 631
+    },
+    {
+      "path": "supabase/migrations/136_disable_unconfigured_ai_evaluation_cron.sql",
+      "version": "136",
+      "git_blob_sha": "c97ef23341380efc963c63b13ad06a18aa7744b0",
+      "sha256": null,
+      "size_bytes": 56
+    },
+    {
+      "path": "supabase/migrations/137_fix_account_deletion_status_constraints.sql",
+      "version": "137",
+      "git_blob_sha": "27f84e3aebec31a15e98a80e2c4d76eb8bf47b33",
+      "sha256": null,
+      "size_bytes": 4867
+    },
+    {
+      "path": "supabase/migrations/138_index_account_deletion_audit_request.sql",
+      "version": "138",
+      "git_blob_sha": "03445ef1b097c72b47a35141652aefc1f2846847",
+      "sha256": null,
+      "size_bytes": 122
+    },
+    {
+      "path": "supabase/migrations/202610031515_buildpulse_production_governance.sql",
+      "version": "202610031515",
+      "git_blob_sha": "e673e077cf5dc6a01a64c48b334db23e6acee485",
+      "sha256": null,
+      "size_bytes": 2714
+    },
+    {
+      "path": "supabase/migrations/202610031517_optimize_ai_subscription_crypto.sql",
+      "version": "202610031517",
+      "git_blob_sha": "b945cb3a4f4ee639e7582d76170c5b8c22d58158",
+      "sha256": null,
+      "size_bytes": 603
+    },
+    {
+      "path": "supabase/migrations/202610031820_buildpulse_notifications.sql",
+      "version": "202610031820",
+      "git_blob_sha": "3f32011dc95067f26e63232dc70a00244ea519cb",
+      "sha256": null,
+      "size_bytes": 1594
+    },
+    {
+      "path": "supabase/migrations/202610031900_buildpulse_finance_reconciliation.sql",
+      "version": "202610031900",
+      "git_blob_sha": "cc49e32161f7c700872bde707061205dc99e132a",
+      "sha256": null,
+      "size_bytes": 1603
+    },
+    {
+      "path": "supabase/migrations/202610031905_buildpulse_notification_preferences.sql",
+      "version": "202610031905",
+      "git_blob_sha": "5c34cf6f9c9d87746baf5392b52a2e19c06f78ba",
+      "sha256": null,
+      "size_bytes": 1783
+    },
+    {
+      "path": "supabase/migrations/202610031930_buildpulse_push_subscriptions.sql",
+      "version": "202610031930",
+      "git_blob_sha": "5e5e44017eaedb74f0c5da214b462b8332437e35",
+      "sha256": null,
+      "size_bytes": 906
+    },
+    {
+      "path": "supabase/migrations/202610032015_buildpulse_incident_registry.sql",
+      "version": "202610032015",
+      "git_blob_sha": "6a9f845aafa7bb82ff568498893b482d88b1c569",
+      "sha256": null,
+      "size_bytes": 845
+    },
+    {
+      "path": "supabase/migrations/202610032025_buildpulse_anomaly_incident_promotion.sql",
+      "version": "202610032025",
+      "git_blob_sha": "6e2de823455e6c593fd5bf9ddd5258d55e24b505",
+      "sha256": null,
+      "size_bytes": 2074
+    },
+    {
+      "path": "supabase/migrations/202610032035_schedule_buildpulse_incident_refresh.sql",
+      "version": "202610032035",
+      "git_blob_sha": "884072e60266e1f425034dec835f49ff5f3cc948",
+      "sha256": null,
+      "size_bytes": 693
+    },
+    {
+      "path": "supabase/migrations/202610032045_buildpulse_incident_lifecycle.sql",
+      "version": "202610032045",
+      "git_blob_sha": "365270e462903bfc4fce870fd471c2794e6eb3c4",
+      "sha256": null,
+      "size_bytes": 1029
+    },
+    {
+      "path": "supabase/migrations/202610032100_buildpulse_affiliate_accounts_attribution.sql",
+      "version": "202610032100",
+      "git_blob_sha": "6cf5bc6b5d092bee7680b1a68bde94605e9f6577",
+      "sha256": null,
+      "size_bytes": 1815
+    },
+    {
+      "path": "supabase/migrations/202610032215_buildpulse_affiliate_user_binding.sql",
+      "version": "202610032215",
+      "git_blob_sha": "7caa952eea6a4dfca1506d4a16416cb3b4bfb34c",
+      "sha256": null,
+      "size_bytes": 484
+    },
+    {
+      "path": "supabase/migrations/202610032225_buildpulse_affiliate_idempotency.sql",
+      "version": "202610032225",
+      "git_blob_sha": "6c1d1565fc4fcac1aad011f6cc0bcb771c50fb7f",
+      "sha256": null,
+      "size_bytes": 329
+    },
+    {
+      "path": "supabase/migrations/202610032235_buildpulse_incident_fk_indexes.sql",
+      "version": "202610032235",
+      "git_blob_sha": "4e4028d3798afcb1ada8ac2b450b02da33a3e02b",
+      "sha256": null,
+      "size_bytes": 348
+    },
+    {
+      "path": "supabase/migrations/202610032245_buildpulse_affiliate_fraud_controls.sql",
+      "version": "202610032245",
+      "git_blob_sha": "676caf19f5492558ca42bdebd26717a927f96883",
+      "sha256": null,
+      "size_bytes": 1009
+    },
+    {
+      "path": "supabase/migrations/202610032330_buildpulse_notification_dedupe.sql",
+      "version": "202610032330",
+      "git_blob_sha": "682ae0e58b05140b3f5453906dfbfa4504a8f8b8",
+      "sha256": null,
+      "size_bytes": 245
+    },
+    {
+      "path": "supabase/migrations/202610032345_buildpulse_connections_report_review.sql",
+      "version": "202610032345",
+      "git_blob_sha": "cec91f9b3cd89342af8b878fb3b05996ae3fc3bc",
+      "sha256": null,
+      "size_bytes": 656
+    },
+    {
+      "path": "supabase/migrations/202610032355_buildpulse_affiliate_accrual_rpc.sql",
+      "version": "202610032355",
+      "git_blob_sha": "d98b071506bb04b96daf1da12d12503172c2e922",
+      "sha256": null,
+      "size_bytes": 603
+    },
+    {
+      "path": "supabase/migrations/202610040015_schedule_approved_edition_dispatch.sql",
+      "version": "202610040015",
+      "git_blob_sha": "f26316ce79fa69539ea813f7dea3e2c226e642e5",
+      "sha256": null,
+      "size_bytes": 793
+    },
+    {
+      "path": "supabase/migrations/202610040030_safe_finance_reconciliation_remediation.sql",
+      "version": "202610040030",
+      "git_blob_sha": "cf5f61ba01d609e555b444080b0ded84bf4f090c",
+      "sha256": null,
+      "size_bytes": 1310
+    },
+    {
+      "path": "supabase/migrations/202610040035_schedule_safe_finance_remediation.sql",
+      "version": "202610040035",
+      "git_blob_sha": "f1e8138b54890ac0a886e8b8e159f0ae483f8052",
+      "sha256": null,
+      "size_bytes": 456
+    },
+    {
+      "path": "supabase/migrations/20261004011417_affiliate_exact_accrual_rpc.sql",
+      "version": "20261004011417",
+      "git_blob_sha": "21fb9acd51ddb5ff4cc90c62cb3666087d858541",
+      "sha256": null,
+      "size_bytes": 753
+    },
+    {
+      "path": "supabase/migrations/20261004011455_retire_authenticated_affiliate_accrual_rpc.sql",
+      "version": "20261004011455",
+      "git_blob_sha": "42839f8ca8326865294c6d5df557ac32768c29a8",
+      "sha256": null,
+      "size_bytes": 67
+    },
+    {
+      "path": "supabase/migrations/20261004011533_expand_ai_editorial_evaluation_cases.sql",
+      "version": "20261004011533",
+      "git_blob_sha": "c4a47df0f7670e305d2d84d8bbc63ebf598c4cba",
+      "sha256": null,
+      "size_bytes": 2245
+    },
+    {
+      "path": "supabase/migrations/202610040155_index_connections_report_reviewer.sql",
+      "version": "202610040155",
+      "git_blob_sha": "6ac84aa259d4b223372fa8789666a342b744e2db",
+      "sha256": null,
+      "size_bytes": 150
+    },
+    {
+      "path": "supabase/migrations/202610040215_dedicated_server_rate_limiter.sql",
+      "version": "202610040215",
+      "git_blob_sha": "1f535e75e0116cfbb62b83553bf8547fc26a4d10",
+      "sha256": null,
+      "size_bytes": 1899
+    },
+    {
+      "path": "supabase/migrations/202610040219_schedule_rate_limit_retention.sql",
+      "version": "202610040219",
+      "git_blob_sha": "18efe95985cfc816a11fc62ff174a878142f6e59",
+      "sha256": null,
+      "size_bytes": 161
+    },
+    {
+      "path": "supabase/migrations/202610041328_persist_claimed_edition_dispatch_state.sql",
+      "version": "202610041328",
+      "git_blob_sha": "9e5dfdd6f25feeac961ab996e934561f0c69c035",
+      "sha256": null,
+      "size_bytes": 1016
+    },
+    {
+      "path": "supabase/migrations/202610041635_buildpulse_route_completion_control_plane.sql",
+      "version": "202610041635",
+      "git_blob_sha": "38f2b515399920a59f5fdc8ec04a1bcb8a59187c",
+      "sha256": null,
+      "size_bytes": 5174
+    },
+    {
+      "path": "supabase/migrations/202610041820_buildpulse_route_work_claims.sql",
+      "version": "202610041820",
+      "git_blob_sha": "f620d67426dd7df74800a1a220c376c411700519",
+      "sha256": null,
+      "size_bytes": 1815
+    },
+    {
+      "path": "supabase/migrations/202610041830_buildpulse_route_incident_promotion.sql",
+      "version": "202610041830",
+      "git_blob_sha": "e6d71d87b9e75df69a37d2f714add34978073ba1",
+      "sha256": null,
+      "size_bytes": 2204
+    },
+    {
+      "path": "supabase/migrations/202610041845_defer_subscription_invoice_revenue.sql",
+      "version": "202610041845",
+      "git_blob_sha": "2ab5af760f120089f9553fa518ce8d0a81466e27",
+      "sha256": null,
+      "size_bytes": 2730
+    },
+    {
+      "path": "supabase/migrations/202610041905_subscription_revenue_recognition.sql",
+      "version": "202610041905",
+      "git_blob_sha": "cc6e6ebf7c52f472c136e369dca40a09480252c7",
+      "sha256": null,
+      "size_bytes": 4830
+    },
+    {
+      "path": "supabase/migrations/202610050130_buildpulse_route_work_stale_recovery.sql",
+      "version": "202610050130",
+      "git_blob_sha": "61594d361e613ba16b887c9c288d5728d4914135",
+      "sha256": null,
+      "size_bytes": 1356
+    },
+    {
+      "path": "supabase/migrations/202610050145_stripe_fee_evidence.sql",
+      "version": "202610050145",
+      "git_blob_sha": "e210a521cd2ec04f0cdfbfd6fd842fc643accdbd",
+      "sha256": null,
+      "size_bytes": 2764
+    },
+    {
+      "path": "supabase/migrations/202610050200_stripe_fee_reconciliation.sql",
+      "version": "202610050200",
+      "git_blob_sha": "f3928f3cef0cf151a693facb810e148753a52e1c",
+      "sha256": null,
+      "size_bytes": 3519
+    },
+    {
+      "path": "supabase/migrations/202610050245_finance_preclose_snapshots.sql",
+      "version": "202610050245",
+      "git_blob_sha": "e558898a1004a790da44c8688430f546b12fd449",
+      "sha256": null,
+      "size_bytes": 4918
+    },
+    {
+      "path": "supabase/migrations/202610050600_global_crypto_transaction_registry.sql",
+      "version": "202610050600",
+      "git_blob_sha": "3bbaeab30b618db5b953496e964f3ffc97842c76",
+      "sha256": null,
+      "size_bytes": 2860
+    },
+    {
+      "path": "supabase/migrations/202610050700_finance_entity_fk_indexes.sql",
+      "version": "202610050700",
+      "git_blob_sha": "26edececec8b344aa048979f645a6139866c97ac",
+      "sha256": null,
+      "size_bytes": 318
+    },
+    {
+      "path": "supabase/migrations/202610061230_buildpulse_specialized_route_audits.sql",
+      "version": "202610061230",
+      "git_blob_sha": "08030793aee8113862985d5f2b19c1e0d3b33a7c",
+      "sha256": null,
+      "size_bytes": 3910
+    },
+    {
+      "path": "supabase/migrations/202610061805_buildpulse_specialized_newsroom_agent_mesh.sql",
+      "version": "202610061805",
+      "git_blob_sha": "7aafc75a39dd12921bff5edd9add955421197d9f",
+      "sha256": null,
+      "size_bytes": 8701
+    },
+    {
+      "path": "supabase/migrations/202610061830_buildpulse_original_story_articles.sql",
+      "version": "202610061830",
+      "git_blob_sha": "bf327541153f9a99e50aede5882249db59ef35e2",
+      "sha256": null,
+      "size_bytes": 4345
+    },
+    {
+      "path": "supabase/migrations/202610061900_buildpulse_machine_voices.sql",
+      "version": "202610061900",
+      "git_blob_sha": "187b6c4e50578eeac15baa2c0855fb8a1bef4a08",
+      "sha256": null,
+      "size_bytes": 2394
+    },
+    {
+      "path": "supabase/migrations/202610061915_buildpulse_machine_intake_rate_limit.sql",
+      "version": "202610061915",
+      "git_blob_sha": "a84c8d838b31d3fa7f07a52c77901d224e01c6a5",
+      "sha256": null,
+      "size_bytes": 1575
+    },
+    {
+      "path": "supabase/migrations/202610061930_buildpulse_quarter_hour_agent_cadence.sql",
+      "version": "202610061930",
+      "git_blob_sha": "41818e615ef74e7fc98684387ed1e12370a54b0b",
+      "sha256": null,
+      "size_bytes": 2264
+    },
+    {
+      "path": "supabase/migrations/202610061945_buildpulse_durable_worker_queues.sql",
+      "version": "202610061945",
+      "git_blob_sha": "499a186428935ad4300fc21181103bdb99a38315",
+      "sha256": null,
+      "size_bytes": 509
+    },
+    {
+      "path": "supabase/migrations/202610062010_buildpulse_queue_worker_rpcs.sql",
+      "version": "202610062010",
+      "git_blob_sha": "66bb5253aac863014513ef90a91dc2e8bb17ee9b",
+      "sha256": null,
+      "size_bytes": 2598
+    },
+    {
+      "path": "supabase/migrations/202610062030_buildpulse_story_enrichment_enqueue.sql",
+      "version": "202610062030",
+      "git_blob_sha": "7393e47c54264648ac08c86d1e4967e6bc739db3",
+      "sha256": null,
+      "size_bytes": 1128
+    },
+    {
+      "path": "supabase/migrations/202610062100_buildpulse_outbound_partner_revenue.sql",
+      "version": "202610062100",
+      "git_blob_sha": "617fee2e251894fddf966f79986d22b9b33d9591",
+      "sha256": null,
+      "size_bytes": 2888
+    },
+    {
+      "path": "supabase/migrations/202610062130_buildpulse_partnerships_agent.sql",
+      "version": "202610062130",
+      "git_blob_sha": "f7a42a3aeb186b9ca2798add32ca9f1fc84be3f2",
+      "sha256": null,
+      "size_bytes": 1907
+    },
+    {
+      "path": "supabase/migrations/202610062145_buildpulse_partnership_crm.sql",
+      "version": "202610062145",
+      "git_blob_sha": "56f44de0bfb0f83721c8ea74ce9c8bbd4da0cfb5",
+      "sha256": null,
+      "size_bytes": 2044
+    },
+    {
+      "path": "supabase/migrations/202610062315_story_enrichment_dedupe_worker.sql",
+      "version": "202610062315",
+      "git_blob_sha": "6826dbbf7176db56a6c7590f568e4a6fee3c9168",
+      "sha256": null,
+      "size_bytes": 2619
+    },
+    {
+      "path": "supabase/migrations/202610062320_outbound_conversion_reconciliation.sql",
+      "version": "202610062320",
+      "git_blob_sha": "b5f73bc46936f45e4e9ea28f5e35df1b2cd52e17",
+      "sha256": null,
+      "size_bytes": 2126
+    },
+    {
+      "path": "supabase/migrations/202610070010_localization_coverage.sql",
+      "version": "202610070010",
+      "git_blob_sha": "7bdf72a3650344fc6f5cde65b6c3817238c29891",
+      "sha256": null,
+      "size_bytes": 1024
+    },
+    {
+      "path": "supabase/migrations/202610070115_house_ad_campaigns.sql",
+      "version": "202610070115",
+      "git_blob_sha": "38abe990b635199a6deacebd7518212f6d889156",
+      "sha256": null,
+      "size_bytes": 1052
+    },
+    {
+      "path": "supabase/migrations/202610070400_house_ad_ownership_events.sql",
+      "version": "202610070400",
+      "git_blob_sha": "3bee0b8bb4bce7d7fdb801cfa23a2d9f04ab053c",
+      "sha256": null,
+      "size_bytes": 964
+    },
+    {
+      "path": "supabase/migrations/202610131430_buildpulse_specialized_route_audit_retry_guard.sql",
+      "version": "202610131430",
+      "git_blob_sha": "38bbb0f753e29dade53309bca309910b3c383e7b",
+      "sha256": null,
+      "size_bytes": 3903
+    },
+    {
+      "path": "supabase/migrations/20261027073300_harden_client_payment_and_review_fields.sql",
+      "version": "20261027073300",
+      "git_blob_sha": "6b935705e72c798b716a6a0f36c960784c377133",
+      "sha256": null,
+      "size_bytes": 3189
+    },
+    {
+      "path": "supabase/migrations/20261027073800_protect_moderation_report_integrity.sql",
+      "version": "20261027073800",
+      "git_blob_sha": "0107a287303a8d2156a03a792a1aee309f341415",
+      "sha256": null,
+      "size_bytes": 2333
+    },
+    {
+      "path": "supabase/migrations/20261027080000_social_profile_verified_kind_authorization.sql",
+      "version": "20261027080000",
+      "git_blob_sha": "0536ae7e7b680473d054d16c8c3e22fa7101ee51",
+      "sha256": null,
+      "size_bytes": 686
+    },
+    {
+      "path": "supabase/migrations/20261027100000_social_agent_permission_ownership.sql",
+      "version": "20261027100000",
+      "git_blob_sha": "81bb8c96811d81b9cfb68f0abbe743e50f42970c",
+      "sha256": null,
+      "size_bytes": 1257
+    },
+    {
+      "path": "supabase/migrations/20261027103000_limit_ad_event_browser_grants.sql",
+      "version": "20261027103000",
+      "git_blob_sha": "6d24f386e64e48c966f500a18592e7b5947e8b8c",
+      "sha256": null,
+      "size_bytes": 289
+    },
+    {
+      "path": "supabase/migrations/20261027110000_server_only_account_deletion_audit.sql",
+      "version": "20261027110000",
+      "git_blob_sha": "a12d9addec51b71708341f9c7c196e4d4dbf5c76",
+      "sha256": null,
+      "size_bytes": 242
+    },
+    {
+      "path": "supabase/migrations/20261027124500_notification_record_integrity.sql",
+      "version": "20261027124500",
+      "git_blob_sha": "83cc39c1645ae50f7c6faa354c346e47766047eb",
+      "sha256": null,
+      "size_bytes": 371
+    },
+    {
+      "path": "supabase/migrations/20261027144500_social_ad_creative_ownership.sql",
+      "version": "20261027144500",
+      "git_blob_sha": "80370b21632e9cbf1fa351d99385c46d0b12c6e9",
+      "sha256": null,
+      "size_bytes": 1131
+    },
+    {
+      "path": "supabase/migrations/20261027152500_social_server_publishing_boundaries.sql",
+      "version": "20261027152500",
+      "git_blob_sha": "1e965a207ecdd27e8842fe809270cd32cc5a72e8",
+      "sha256": null,
+      "size_bytes": 673
+    },
+    {
+      "path": "supabase/migrations/20261027155000_conversation_creation_via_rpc_only.sql",
+      "version": "20261027155000",
+      "git_blob_sha": "c842666d26c6dca56ac4630ccf442e54e35632b2",
+      "sha256": null,
+      "size_bytes": 406
+    },
+    {
+      "path": "supabase/migrations/20261027161500_default_deny_future_public_tables.sql",
+      "version": "20261027161500",
+      "git_blob_sha": "306904027bc2703b451391e3b27bcc50911bedd2",
+      "sha256": null,
+      "size_bytes": 574
+    },
+    {
+      "path": "supabase/migrations/20261027170300_enforce_deletion_cooling_off.sql",
+      "version": "20261027170300",
+      "git_blob_sha": "710284599ed32b587efa68d53e8de20a63ba9e7f",
+      "sha256": null,
+      "size_bytes": 2613
+    }
+  ]
+}

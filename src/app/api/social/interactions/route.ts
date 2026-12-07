@@ -7,4 +7,52 @@ export async function POST(req:NextRequest){const userDb=createClientSafe(await 
  if(action==="comment"){if(await overLimit(db,"buildpulse_social_comments","author_id",user.id,60,10))return NextResponse.json({ok:false,error:"rate_limited"},{status:429});const postId=String(b?.postId||""),parent=String(b?.parentId||""),body=String(b?.body||"").trim();if(!uuid.test(postId)||body.length<1||body.length>2000||(parent&&!uuid.test(parent)))return NextResponse.json({ok:false,error:"invalid_comment"},{status:400});const {data:post}=await db.from("buildpulse_social_posts").select("id,status,visibility,comments_enabled").eq("id",postId).maybeSingle();if(!post||post.status!=="published"||post.visibility!=="public"||!post.comments_enabled)return NextResponse.json({ok:false,error:"comments_unavailable"},{status:409});if(parent){const {data:pc}=await db.from("buildpulse_social_comments").select("id").eq("id",parent).eq("post_id",postId).eq("status","published").maybeSingle();if(!pc)return NextResponse.json({ok:false,error:"parent_not_found"},{status:404})}const {data,error}=await db.from("buildpulse_social_comments").insert({post_id:postId,author_id:user.id,parent_id:parent||null,body}).select("id,body,created_at,parent_id").single();if(error)throw error;return NextResponse.json({ok:true,comment:data})}
  return NextResponse.json({ok:false,error:"unsupported_action"},{status:400});
 }
-export async function GET(req:NextRequest){const db=createAdminClient();if(!db)return NextResponse.json({ok:false},{status:503});const u=new URL(req.url),postId=String(u.searchParams.get("postId")||"");if(!uuid.test(postId))return NextResponse.json({ok:false,error:"invalid_post"},{status:400});const [{data:comments},{data:reactions}]=await Promise.all([db.from("buildpulse_social_comments").select("id,author_id,parent_id,body,created_at").eq("post_id",postId).eq("status","published").order("created_at",{ascending:true}).limit(200),db.from("buildpulse_social_reactions").select("reaction,user_id").eq("post_id",postId)]);const ids=[...new Set((comments??[]).map((x:any)=>x.author_id))];const {data:profiles}=ids.length?await db.from("buildpulse_social_profiles").select("user_id,handle,display_name,account_type,automation_disclosed").in("user_id",ids):{data:[]};const pm=new Map((profiles??[]).map((x:any)=>[x.user_id,x]));const counts:any={like:0,insightful:0,support:0};for(const r of reactions??[])if(counts[r.reaction]!=null)counts[r.reaction]++;return NextResponse.json({ok:true,reactions:counts,comments:(comments??[]).map((x:any)=>({...x,author:pm.get(x.author_id)??null}))})}
+export async function GET(req: NextRequest) {
+  const db = createAdminClient();
+  if (!db) return NextResponse.json({ok: false}, {status: 503});
+  const postId = new URL(req.url).searchParams.get("postId") || "";
+  if (!uuid.test(postId)) return NextResponse.json({ok: false, error: "invalid_post"}, {status: 400});
+
+  const unavailable = () => NextResponse.json({ok: false, error: "interactions_unavailable"}, {status: 503});
+  const {data: post, error: postError} = await db.from("buildpulse_social_posts")
+    .select("id").eq("id", postId).eq("status", "published").eq("visibility", "public").maybeSingle();
+  if (postError) return unavailable();
+  if (!post) return NextResponse.json({ok: false, error: "post_unavailable"}, {status: 404});
+
+  // The service client bypasses RLS. Keep parent visibility inside each child
+  // query as well, so a visibility change after the initial lookup is respected.
+  const [commentResult, reactionResult] = await Promise.all([
+    db.from("buildpulse_social_comments")
+      .select("id,author_id,parent_id,body,created_at,post:buildpulse_social_posts!inner(status,visibility)")
+      .eq("post_id", postId).eq("status", "published")
+      .eq("post.status", "published").eq("post.visibility", "public")
+      .order("created_at", {ascending: true}).limit(200),
+    db.from("buildpulse_social_reactions")
+      .select("reaction,post:buildpulse_social_posts!inner(status,visibility)")
+      .eq("post_id", postId).eq("post.status", "published").eq("post.visibility", "public")
+  ]);
+  if (commentResult.error || reactionResult.error) return unavailable();
+  const comments = commentResult.data ?? [];
+  const reactions = reactionResult.data ?? [];
+  const ids = [...new Set(comments.map((comment: any) => comment.author_id))];
+  const profileResult = ids.length
+    ? await db.from("buildpulse_social_profiles")
+      .select("user_id,handle,display_name,account_type,automation_disclosed")
+      .in("user_id", ids).eq("discoverable", true)
+    : {data: [], error: null};
+  if (profileResult.error) return unavailable();
+  const profiles = new Map((profileResult.data ?? []).map((profile: any) => [profile.user_id, profile]));
+  const counts: Record<string, number> = {like: 0, insightful: 0, support: 0};
+  for (const reaction of reactions) {
+    if (Object.hasOwn(counts, reaction.reaction)) counts[reaction.reaction]++;
+  }
+  return NextResponse.json({
+    ok: true,
+    reactions: counts,
+    comments: comments.map((comment: any) => ({
+      id: comment.id, author_id: comment.author_id, parent_id: comment.parent_id,
+      body: comment.body, created_at: comment.created_at,
+      author: profiles.get(comment.author_id) ?? null
+    }))
+  });
+}
