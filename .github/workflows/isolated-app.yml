@@ -13,6 +13,8 @@ on:
       - 'Dockerfile'
       - '.dockerignore'
       - 'tests/**'
+      - 'supabase/migrations/**'
+      - 'migration/enteledata/**'
       - 'vitest.config.*'
       - '.github/workflows/isolated-app.yml'
   workflow_dispatch:
