@@ -63,6 +63,7 @@ jobs:
             fi
           fi
       - name: Verify exact pristine checkout
+        id: source_gate
         run: python3 scripts/aws_source_preflight.py --root "$GITHUB_WORKSPACE" --revision "$GITHUB_SHA"
       - name: Validate fixture configuration
         run: |
@@ -82,3 +83,9 @@ jobs:
         env:
           BUILDPULSE_CONTAINER_BUILD: '1'
         run: npm run build
+      - name: Migration inventory checker regression suite
+        if: ${{ !cancelled() && steps.source_gate.outcome == 'success' }}
+        run: npm run test:migration-inventory
+      - name: Audit actual tracked migration inventory (no SQL execution)
+        if: ${{ !cancelled() && steps.source_gate.outcome == 'success' }}
+        run: npm run check:migration-inventory
