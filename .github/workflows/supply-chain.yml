@@ -2,7 +2,7 @@ name: Supply Chain Evidence
 
 on:
   push:
-    branches: [main]
+    branches: [main, review/supabase-phase10-20261207]
   pull_request:
     branches: [main]
   schedule:
@@ -21,6 +21,9 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
+
+      - name: Verify exact pristine checkout
+        run: python3 scripts/aws_source_preflight.py --root "$GITHUB_WORKSPACE" --revision "$GITHUB_SHA"
 
       - name: Set up Node
         uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
