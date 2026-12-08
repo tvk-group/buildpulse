@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "scope": "review-only historical source; no production migration or execution",
+  "source_pr": "https://github.com/tvk-group/buildpulse/pull/37",
+  "source_commit": "e4e208500751f0bdaedb8c9db28c60f93c678809",
+  "source_path": "supabase/migrations/20261027174500_require_governed_social_membership_rpc.sql",
+  "git_blob": "725f05dd41218c74a35a856d5536dc6a7e0e9124",
+  "archive_path": "sources/20261027174500_require_governed_social_membership_rpc.sql",
+  "live_database_status": "not reverified",
+  "native_regression_status": "unexecuted",
+  "production_apply_authorized": false
+}

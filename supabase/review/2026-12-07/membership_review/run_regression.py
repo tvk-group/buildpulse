@@ -7,6 +7,7 @@ installing the draft repair. Source fixtures omit unrelated application tables.
 """
 from __future__ import annotations
 import argparse
+import hashlib
 import json
 import os
 import re
@@ -86,11 +87,20 @@ def case(name: str, sql: str, *, actor: int | None = 1, role: str = 'authenticat
     RESULTS.append(result)
     print(('PASS' if passed else 'FAIL')+': '+name, flush=True)
 
+# Verify the historical Phase 9 source before any fixture write.
+phase9_path = ROOT / 'sources/20261027174500_require_governed_social_membership_rpc.sql'
+phase9_bytes = phase9_path.read_bytes()
+phase9_blob = hashlib.sha1(b'blob ' + str(len(phase9_bytes)).encode('ascii') + b'\0' + phase9_bytes).hexdigest()
+if phase9_blob != '725f05dd41218c74a35a856d5536dc6a7e0e9124':
+    raise SystemExit('Historical membership migration blob differs')
+
 setup('fixture.sql')
 setup('sources/090_buildpulse_social_core.sql')
 setup('sources/130_social_private_authorization_boundary.sql')
 setup('sources/131_private_session_inventory_boundary.sql')
 setup('fixture-seed.sql')
+# Replay the exact recovered Phase 9 grant boundary only in the guarded local fixture.
+setup('sources/20261027174500_require_governed_social_membership_rpc.sql')
 
 # The main source grants helper execution; demonstrate its intended operation.
 case('baseline invoker wrapper calls private definer',
@@ -128,7 +138,14 @@ case('public wrappers remain invoker',
 case('direct conversation insert remains denied',
      "insert into public.buildpulse_social_conversations(kind,title,created_by) values ('group','Bypass',auth.uid());", error='42501')
 case('direct membership insert remains denied',
-     "insert into public.buildpulse_social_members(conversation_id,user_id,role) values ('10000000-0000-0000-0000-000000000003',auth.uid(),'owner');", error='42501')
+     """do $acl$ begin
+       if has_table_privilege('authenticated','public.buildpulse_social_members','INSERT')
+          or has_table_privilege('anon','public.buildpulse_social_members','INSERT') then
+         raise exception 'historical_membership_insert_acl_not_revoked';
+       end if;
+     end $acl$;
+     insert into public.buildpulse_social_members(conversation_id,user_id,role)
+       values ('10000000-0000-0000-0000-000000000003',auth.uid(),'owner');""", error='42501')
 
 # Both the wrapper and implementation enforce actor authorization.
 case('owner can invite a member',
