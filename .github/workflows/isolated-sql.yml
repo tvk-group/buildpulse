@@ -9,6 +9,11 @@ on:
       - 'scripts/aws_source_preflight.py'
       - '.github/workflows/isolated-sql.yml'
   workflow_dispatch:
+    inputs:
+      expected_revision:
+        description: Exact reviewed 40-character Git commit SHA
+        required: true
+        type: string
 
 permissions:
   contents: read
@@ -45,6 +50,18 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # existing TVK pinned checkout
         with:
           persist-credentials: false
+      - name: Bind manual qualification to reviewed revision
+        shell: bash
+        env:
+          EXPECTED_REVISION: ${{ inputs.expected_revision }}
+        run: |
+          set -euo pipefail
+          if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then
+            if [[ ! "$EXPECTED_REVISION" =~ ^[0-9a-f]{40}$ || "$EXPECTED_REVISION" != "$GITHUB_SHA" ]]; then
+              echo "Manual qualification requires the exact reviewed commit" >&2
+              exit 1
+            fi
+          fi
       - name: Verify exact pristine checkout
         run: python3 scripts/aws_source_preflight.py --root "$GITHUB_WORKSPACE" --revision "$GITHUB_SHA"
       - name: Prepare isolated fixture roles and databases
