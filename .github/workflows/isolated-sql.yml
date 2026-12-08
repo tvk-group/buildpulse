@@ -2,10 +2,11 @@ name: BuildPulse isolated SQL qualification
 
 on:
   push:
-    branches: [work/aws-migration-full-edition]
+    branches: [work/aws-migration-full-edition, review/supabase-phase10-20261207]
     paths:
       - 'migration/enteledata/candidates/**'
       - 'migration/enteledata/tests/**'
+      - 'scripts/aws_source_preflight.py'
       - '.github/workflows/isolated-sql.yml'
   workflow_dispatch:
 
@@ -44,6 +45,8 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # existing TVK pinned checkout
         with:
           persist-credentials: false
+      - name: Verify exact pristine checkout
+        run: python3 scripts/aws_source_preflight.py --root "$GITHUB_WORKSPACE" --revision "$GITHUB_SHA"
       - name: Prepare isolated fixture roles and databases
         shell: bash
         run: |
