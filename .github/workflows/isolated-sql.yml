@@ -48,6 +48,7 @@ jobs:
       - name: Verify exact pristine checkout
         run: python3 scripts/aws_source_preflight.py --root "$GITHUB_WORKSPACE" --revision "$GITHUB_SHA"
       - name: Prepare isolated fixture roles and databases
+        id: fixture_setup
         shell: bash
         run: |
           set -euo pipefail
@@ -64,22 +65,23 @@ jobs:
           CREATE DATABASE buildpulse_agent_governance_test_ci;
           SQL
       - name: Execute translation fixture
+        if: ${{ !cancelled() && steps.fixture_setup.outcome == 'success' }}
         run: psql -X -v ON_ERROR_STOP=1 -d buildpulse_translation_test_ci -f migration/enteledata/tests/full-translation-queue-rehearsal.sql
       - name: Execute reporting fixture
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && steps.fixture_setup.outcome == 'success' }}
         run: psql -X -v ON_ERROR_STOP=1 -d buildpulse_reporting_test_ci -f migration/enteledata/tests/reporting-queue-rehearsal.sql
       - name: Execute atomic article release fixture
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && steps.fixture_setup.outcome == 'success' }}
         run: psql -X -v ON_ERROR_STOP=1 -d buildpulse_article_release_test_ci -f migration/enteledata/tests/article-release-rehearsal.sql
 
       - name: Execute atomic AI reservation fixture
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && steps.fixture_setup.outcome == 'success' }}
         run: psql -X -v ON_ERROR_STOP=1 -d buildpulse_ai_budget_test_ci -f migration/enteledata/tests/ai-budget-reservation-rehearsal.sql
 
       - name: Execute public chat admission and legacy bridge fixture
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && steps.fixture_setup.outcome == 'success' }}
         run: psql -X -v ON_ERROR_STOP=1 -d buildpulse_chat_bridge_test_ci -f migration/enteledata/tests/public-chat-bridge-rehearsal.sql
 
       - name: Execute agent governance fixture
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && steps.fixture_setup.outcome == 'success' }}
         run: psql -X -v ON_ERROR_STOP=1 -d buildpulse_agent_governance_test_ci -f migration/enteledata/tests/agent-governance-rehearsal.sql
