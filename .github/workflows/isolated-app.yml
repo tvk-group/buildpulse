@@ -1,13 +1,19 @@
 name: BuildPulse isolated application qualification
 on:
   push:
-    branches: [work/aws-migration-full-edition]
+    branches: [work/aws-migration-full-edition, review/supabase-phase10-20261207]
     paths:
       - 'src/**'
       - 'scripts/**'
       - 'package.json'
       - 'package-lock.json'
       - 'next.config.ts'
+      - 'tsconfig.json'
+      - 'public/**'
+      - 'Dockerfile'
+      - '.dockerignore'
+      - 'tests/**'
+      - 'vitest.config.*'
       - '.github/workflows/isolated-app.yml'
   workflow_dispatch:
 permissions:
@@ -39,6 +45,8 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: '22'
+      - name: Verify exact pristine checkout
+        run: python3 scripts/aws_source_preflight.py --root "$GITHUB_WORKSPACE" --revision "$GITHUB_SHA"
       - name: Validate fixture configuration
         run: |
           node scripts/check-container-build-env.mjs
