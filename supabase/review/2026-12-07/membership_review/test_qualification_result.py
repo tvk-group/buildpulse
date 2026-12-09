@@ -39,6 +39,15 @@ class ResultTests(unittest.TestCase):
     def test_expected_success(self):
         self.assertEqual(classify_result(0, B+'\n\nmember\n'+E, '', expected='member'), (True, 'member'))
 
+    def test_success_with_error_diagnostic_rejected(self):
+        self.assertFalse(classify_result(0, B+'\nmember\n'+E, DENIED, expected='member')[0])
+
+    def test_success_with_fatal_diagnostic_rejected(self):
+        self.assertFalse(classify_result(0, B+'\nmember\n'+E, 'FATAL: connection lost', expected='member')[0])
+
+    def test_success_with_notice_allowed(self):
+        self.assertTrue(classify_result(0, B+'\nmember\n'+E, 'NOTICE: fixture notice', expected='member')[0])
+
     def test_no_rollback_rejected(self):
         self.assertFalse(classify_result(0, B+'\nmember', '', expected='member')[0])
 

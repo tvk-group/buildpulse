@@ -32,4 +32,7 @@ def classify_result(returncode, stdout, stderr, expected=None, error=None):
     if lines[-1] != TARGET_END or lines.count(TARGET_END) != 1:
         return False, stdout.strip()
     output = '\n'.join(lines[1:-1]).strip()
-    return (returncode == 0 and (expected is None or output == expected)), output
+    # A zero exit status does not override a primary server error diagnostic.
+    primary_error = re.search(r'^(?:ERROR|FATAL|PANIC):', stderr, re.MULTILINE)
+    return (returncode == 0 and not primary_error
+            and (expected is None or output == expected)), output

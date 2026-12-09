@@ -104,11 +104,16 @@ jobs:
         if: ${{ !cancelled() && steps.fixture_setup.outcome == 'success' }}
         run: psql -X -v ON_ERROR_STOP=1 -d buildpulse_agent_governance_test_ci -f migration/enteledata/tests/agent-governance-rehearsal.sql
 
+      - name: Execute pure membership result-classifier tests
+        id: membership_classifier
+        if: ${{ !cancelled() && steps.source_gate.outcome == 'success' }}
+        run: python3 -B supabase/review/2026-12-07/membership_review/test_qualification_result.py
+
       # The membership runner requires a real postgres owner and a loopback or
       # Unix-socket database. The existing Docker service exposes a bridge
       # address and uses fixture_admin, so it is not an eligible target.
       - name: Execute governed membership regression in a private local cluster
-        if: ${{ !cancelled() && steps.source_gate.outcome == 'success' }}
+        if: ${{ !cancelled() && steps.source_gate.outcome == 'success' && steps.membership_classifier.outcome == 'success' }}
         shell: bash
         run: |
           set -euo pipefail
@@ -121,7 +126,8 @@ jobs:
             test -x "$pg_bin/$cmd"
           done
           python_bin="$(command -v python3)"
-          "$python_bin" supabase/review/2026-12-07/membership_review/test_qualification_result.py
+          "$pg_bin/pg_ctl" --version
+          "$pg_bin/psql" --version
           cluster="$(mktemp -d /tmp/buildpulse-membership.XXXXXXXX)"
           mkdir "$cluster/socket"
           # Do not inherit service PG* variables, credentials or client config.
