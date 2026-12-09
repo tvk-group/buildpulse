@@ -6,6 +6,7 @@ on:
     paths:
       - 'migration/enteledata/candidates/**'
       - 'migration/enteledata/tests/**'
+      - 'supabase/review/2026-12-07/membership_review/**'
       - 'scripts/aws_source_preflight.py'
       - '.github/workflows/isolated-sql.yml'
   workflow_dispatch:
