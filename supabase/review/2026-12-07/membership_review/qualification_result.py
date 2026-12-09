@@ -4,13 +4,24 @@ import re
 TARGET_BEGIN = 'TVK_MEMBERSHIP_ASSERTION_BEGIN_V1'
 TARGET_END = 'TVK_MEMBERSHIP_ROLLBACK_COMPLETE_V1'
 
+def primary_diagnostics(stderr):
+    # psql may prefix client or server diagnostics with its own location.
+    # Use splitlines so whitespace cannot join distinct diagnostic lines.
+    pattern = re.compile(r'^(?:psql:(?:[^\r\n]*?:)?[ \t]*)?(?:ERROR|FATAL|PANIC):', re.IGNORECASE)
+    return [line for line in stderr.splitlines() if pattern.match(line)]
+
 def matches_expected_error(returncode, stderr, expected):
     if returncode == 0:
         return False
-    errors = re.findall(r'^ERROR:\s+([0-9A-Z]{5}):\s+([^\r\n]*)$', stderr, re.MULTILINE)
-    if len(errors) != 1:
+    # Count every primary diagnostic before parsing the expected server error.
+    # A valid ERROR must not hide a second malformed, fatal or client error.
+    diagnostics = primary_diagnostics(stderr)
+    if len(diagnostics) != 1:
         return False
-    state, message = errors[0]
+    match = re.fullmatch(r'ERROR:[ \t]+([0-9A-Z]{5}):[ \t]+([^\r\n]*)', diagnostics[0])
+    if match is None:
+        return False
+    state, message = match.groups()
     if re.fullmatch(r'[0-9A-Z]{5}', expected):
         return state == expected
     return state == ('22023' if expected == 'invalid_member_list' else 'P0001') and message == expected
@@ -33,6 +44,6 @@ def classify_result(returncode, stdout, stderr, expected=None, error=None):
         return False, stdout.strip()
     output = '\n'.join(lines[1:-1]).strip()
     # A zero exit status does not override a primary server error diagnostic.
-    primary_error = re.search(r'^(?:ERROR|FATAL|PANIC):', stderr, re.MULTILINE)
+    primary_error = primary_diagnostics(stderr)
     return (returncode == 0 and not primary_error
             and (expected is None or output == expected)), output

@@ -63,5 +63,29 @@ class ResultTests(unittest.TestCase):
     def test_multiple_primary_errors_rejected(self):
         self.assertFalse(classify_result(3, B, DENIED+APP, error='42501')[0])
 
+    def test_fatal_after_expected_error_rejected(self):
+        self.assertFalse(classify_result(3, B, DENIED+'FATAL: connection lost\n', error='42501')[0])
+
+    def test_panic_after_expected_error_rejected(self):
+        self.assertFalse(classify_result(3, B, DENIED+'PANIC: cluster failure\n', error='42501')[0])
+
+    def test_malformed_second_error_rejected(self):
+        self.assertFalse(classify_result(3, B, DENIED+'ERROR: malformed diagnostic\n', error='42501')[0])
+
+    def test_client_error_after_expected_error_rejected(self):
+        self.assertFalse(classify_result(3, B, DENIED+'psql: error: lost connection\n', error='42501')[0])
+
+    def test_multiline_header_rejected(self):
+        self.assertFalse(classify_result(3, B, 'ERROR:\n  42501: permission denied\n', error='42501')[0])
+
+    def test_prefixed_error_on_success_rejected(self):
+        self.assertFalse(classify_result(0, B+'\n'+E, 'psql:fixture.sql:5: ERROR: failure\n')[0])
+
+    def test_notice_containing_error_text_allowed(self):
+        self.assertTrue(classify_result(3, B, DENIED+'NOTICE: mentions ERROR: in text\n', error='42501')[0])
+
+    def test_crlf_diagnostic_allowed(self):
+        self.assertTrue(classify_result(3, B, DENIED.replace('\n', '\r\n'), error='42501')[0])
+
 if __name__ == '__main__':
     unittest.main()
