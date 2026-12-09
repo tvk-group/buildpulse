@@ -1,0 +1,35 @@
+"""Pure result classification for isolated membership SQL tests."""
+import re
+
+TARGET_BEGIN = 'TVK_MEMBERSHIP_ASSERTION_BEGIN_V1'
+TARGET_END = 'TVK_MEMBERSHIP_ROLLBACK_COMPLETE_V1'
+
+def matches_expected_error(returncode, stderr, expected):
+    if returncode == 0:
+        return False
+    errors = re.findall(r'^ERROR:\s+([0-9A-Z]{5}):\s+([^\r\n]*)$', stderr, re.MULTILINE)
+    if len(errors) != 1:
+        return False
+    state, message = errors[0]
+    if re.fullmatch(r'[0-9A-Z]{5}', expected):
+        return state == expected
+    return state == ('22023' if expected == 'invalid_member_list' else 'P0001') and message == expected
+
+def classify_result(returncode, stdout, stderr, expected=None, error=None):
+    """Fail closed unless the intended statement was reached.
+
+    psql -X -Atq reads noninteractive stdin with ON_ERROR_STOP. Exit 3 is
+    a SQL/script error; connection and fatal client errors are not evidence.
+    Markers are emitted by psql, not by SQL fixtures.
+    """
+    lines = stdout.strip().splitlines()
+    if not lines or lines[0] != TARGET_BEGIN or lines.count(TARGET_BEGIN) != 1:
+        return False, stdout.strip()
+    if error is not None:
+        output = '\n'.join(lines[1:]).strip()
+        return (returncode == 3 and TARGET_END not in lines
+                and not output and matches_expected_error(returncode, stderr, error)), output
+    if lines[-1] != TARGET_END or lines.count(TARGET_END) != 1:
+        return False, stdout.strip()
+    output = '\n'.join(lines[1:-1]).strip()
+    return (returncode == 0 and (expected is None or output == expected)), output

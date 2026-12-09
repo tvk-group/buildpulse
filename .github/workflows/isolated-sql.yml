@@ -121,6 +121,7 @@ jobs:
             test -x "$pg_bin/$cmd"
           done
           python_bin="$(command -v python3)"
+          "$python_bin" supabase/review/2026-12-07/membership_review/test_qualification_result.py
           cluster="$(mktemp -d /tmp/buildpulse-membership.XXXXXXXX)"
           mkdir "$cluster/socket"
           # Do not inherit service PG* variables, credentials or client config.

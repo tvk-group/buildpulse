@@ -13,6 +13,7 @@ import os
 import re
 import subprocess
 from pathlib import Path
+from qualification_result import classify_result, TARGET_BEGIN, TARGET_END
 
 ROOT = Path(__file__).resolve().parent
 PARSER = argparse.ArgumentParser(description=__doc__)
@@ -56,7 +57,7 @@ def setup(path: str) -> None:
 def user_id(n: int) -> str:
     return f'00000000-0000-0000-0000-{n:012d}'
 
-def transaction(sql: str, actor: int | None = 1, role: str = 'authenticated') -> str:
+def transaction(sql: str, actor: int | None = 1, role: str = 'authenticated', preflight: str = '') -> str:
     claims = {'role': role}
     if actor is not None:
         claims['sub'] = user_id(actor)
@@ -73,28 +74,17 @@ def transaction(sql: str, actor: int | None = 1, role: str = 'authenticated') ->
         raise exception 'fixture_row_security_inactive';
       end if;
     end $role_check$;"""
-    return f"begin; set local role {role}; set local request.jwt.claims = '{value}';\n{check_role}\n{sql}\nrollback;"
-
-def matches_expected_error(returncode, stderr, expected):
-    if returncode == 0:
-        return False
-    errors = re.findall(r'^ERROR:\s+([0-9A-Z]{5}):\s+([^\r\n]*)$', stderr, re.MULTILINE)
-    if len(errors) != 1:
-        return False
-    state, message = errors[0]
-    if re.fullmatch(r'[0-9A-Z]{5}', expected):
-        return state == expected
-    return state == ('22023' if expected == 'invalid_member_list' else 'P0001') and message == expected
+    return (f"begin; set local role {role}; set local request.jwt.claims = '{value}';\n"
+            f"{check_role}\n{preflight}\n\\echo {TARGET_BEGIN}\n{sql}\n"
+            f"rollback;\n\\echo {TARGET_END}\n")
 
 def case(name: str, sql: str, *, actor: int | None = 1, role: str = 'authenticated',
-         expected: str | None = None, error: str | None = None) -> None:
-    r = psql(transaction(sql, actor, role))
-    if error is not None:
-        passed = matches_expected_error(r.returncode, r.stderr, error)
-    else:
-        passed = r.returncode == 0 and (expected is None or r.stdout.strip() == expected)
+         expected: str | None = None, error: str | None = None,
+         preflight: str = '') -> None:
+    r = psql(transaction(sql, actor, role, preflight))
+    passed, assertion_output = classify_result(r.returncode, r.stdout, r.stderr, expected, error)
     result = {'case': name, 'passed': passed, 'returncode': r.returncode,
-              'stdout': r.stdout.strip(), 'stderr': r.stderr.strip()}
+              'stdout': assertion_output, 'raw_stdout': r.stdout.strip(), 'stderr': r.stderr.strip()}
     RESULTS.append(result)
     print(('PASS' if passed else 'FAIL')+': '+name, flush=True)
 
@@ -168,14 +158,14 @@ case('public wrappers remain invoker',
 case('direct conversation insert remains denied',
      "insert into public.buildpulse_social_conversations(kind,title,created_by) values ('group','Bypass',auth.uid());", error='42501')
 case('direct membership insert remains denied',
-     """do $acl$ begin
+     """insert into public.buildpulse_social_members(conversation_id,user_id,role)
+       values ('10000000-0000-0000-0000-000000000003',auth.uid(),'owner');""",
+     preflight="""do $acl$ begin
        if has_table_privilege('authenticated','public.buildpulse_social_members','INSERT')
           or has_table_privilege('anon','public.buildpulse_social_members','INSERT') then
          raise exception 'historical_membership_insert_acl_not_revoked';
        end if;
-     end $acl$;
-     insert into public.buildpulse_social_members(conversation_id,user_id,role)
-       values ('10000000-0000-0000-0000-000000000003',auth.uid(),'owner');""", error='42501')
+     end $acl$;""", error='42501')
 
 # Both the wrapper and implementation enforce actor authorization.
 case('owner can invite a member',
