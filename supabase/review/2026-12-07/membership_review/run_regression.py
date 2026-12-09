@@ -75,11 +75,22 @@ def transaction(sql: str, actor: int | None = 1, role: str = 'authenticated') ->
     end $role_check$;"""
     return f"begin; set local role {role}; set local request.jwt.claims = '{value}';\n{check_role}\n{sql}\nrollback;"
 
+def matches_expected_error(returncode, stderr, expected):
+    if returncode == 0:
+        return False
+    errors = re.findall(r'^ERROR:\s+([0-9A-Z]{5}):\s+([^\r\n]*)$', stderr, re.MULTILINE)
+    if len(errors) != 1:
+        return False
+    state, message = errors[0]
+    if re.fullmatch(r'[0-9A-Z]{5}', expected):
+        return state == expected
+    return state == ('22023' if expected == 'invalid_member_list' else 'P0001') and message == expected
+
 def case(name: str, sql: str, *, actor: int | None = 1, role: str = 'authenticated',
          expected: str | None = None, error: str | None = None) -> None:
     r = psql(transaction(sql, actor, role))
     if error is not None:
-        passed = r.returncode != 0 and error in r.stderr
+        passed = matches_expected_error(r.returncode, r.stderr, error)
     else:
         passed = r.returncode == 0 and (expected is None or r.stdout.strip() == expected)
     result = {'case': name, 'passed': passed, 'returncode': r.returncode,
@@ -99,8 +110,27 @@ setup('sources/090_buildpulse_social_core.sql')
 setup('sources/130_social_private_authorization_boundary.sql')
 setup('sources/131_private_session_inventory_boundary.sql')
 setup('fixture-seed.sql')
-# Replay the exact recovered Phase 9 grant boundary only in the guarded local fixture.
-setup('sources/20261027174500_require_governed_social_membership_rpc.sql')
+# Prove the historical REVOKE changes the ACL, rather than only replaying it
+# after the fixture seed already revoked INSERT. Temporary grants and the
+# historical revoke are atomic; a failed assertion cannot leave grants behind.
+phase9_transition = psql("""begin;
+grant insert on public.buildpulse_social_members to anon, authenticated;
+do $before$ begin
+  if not has_table_privilege('anon','public.buildpulse_social_members','INSERT')
+     or not has_table_privilege('authenticated','public.buildpulse_social_members','INSERT') then
+    raise exception 'phase9_fixture_insert_grants_missing';
+  end if;
+end $before$;
+""" + phase9_bytes.decode('utf-8') + """
+do $after$ begin
+  if has_table_privilege('anon','public.buildpulse_social_members','INSERT')
+     or has_table_privilege('authenticated','public.buildpulse_social_members','INSERT') then
+    raise exception 'phase9_fixture_insert_grants_not_revoked';
+  end if;
+end $after$;
+commit;""")
+if phase9_transition.returncode != 0:
+    raise RuntimeError(f'Phase 9 isolated ACL transition failed: {phase9_transition.stderr}')
 
 # The main source grants helper execution; demonstrate its intended operation.
 case('baseline invoker wrapper calls private definer',
