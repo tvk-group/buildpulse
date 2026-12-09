@@ -1,4 +1,5 @@
 -- Synthetic, local-only fixture. Never install in a hosted database.
+begin;
 do $$ begin
   if current_user <> 'postgres' or session_user <> 'postgres' then
     raise exception 'fixture requires postgres owner distinct from browser roles';
@@ -9,14 +10,27 @@ do $$ begin
   if inet_server_addr() is not null and inet_server_addr() not in ('127.0.0.1'::inet, '::1'::inet) then
     raise exception 'fixture refuses non-loopback database';
   end if;
+  -- Reject pre-existing application objects before any fixture DDL or role creation.
+  if exists (
+    select 1 from pg_namespace
+    where nspname not in ('pg_catalog','information_schema','pg_toast','public')
+  ) or exists (
+    select 1 from pg_depend
+    where refclassid = 'pg_namespace'::regclass
+      and refobjid = 'public'::regnamespace
+  ) or exists (
+    select 1 from pg_extension where extname <> 'plpgsql'
+  ) or exists (
+    select 1 from pg_event_trigger
+  ) then
+    raise exception 'fixture requires a pristine disposable database';
+  end if;
   if exists (
     select 1 from pg_roles where rolname in ('authenticated','anon')
-      and (rolsuper or rolbypassrls or pg_has_role(oid, 'postgres', 'USAGE'))
+      and (rolsuper or rolbypassrls or rolcreaterole or rolcreatedb
+           or rolreplication or rolcanlogin or pg_has_role(oid, 'postgres', 'MEMBER'))
   ) then
-    raise exception 'existing browser roles must not bypass RLS or inherit fixture owner';
-  end if;
-  if exists (select 1 from pg_namespace where nspname in ('auth','private')) then
-    raise exception 'fixture requires empty auth/private namespaces';
+    raise exception 'existing browser roles must be unprivileged NOLOGIN roles without fixture-owner membership';
   end if;
 end $$;
 do $$ begin
@@ -42,3 +56,4 @@ create table auth.sessions(
 );
 insert into auth.users(id)
 select ('00000000-0000-0000-0000-'||lpad(i::text,12,'0'))::uuid from generate_series(1,8) i;
+commit;
