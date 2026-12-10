@@ -4,7 +4,7 @@ on:
   push:
     branches: [main, review/supabase-phase10-20261207]
   pull_request:
-    branches: [main]
+    branches: [main, work/aws-migration-full-edition]
   schedule:
     - cron: "41 4 * * 1"
   workflow_dispatch:
