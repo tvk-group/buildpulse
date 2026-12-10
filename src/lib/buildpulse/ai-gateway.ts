@@ -1,3 +1,4 @@
+import {postOptionalTelemetry} from "@/lib/buildpulse/telemetry-endpoint-policy";
 import {cleanPublicChatMessages,type PublicChatMessage} from "@/lib/buildpulse/public-chat-policy";
 import {validateProviderConnection,boundedProviderJson,parseProviderAnswer} from "@/lib/buildpulse/ai-provider-transport-policy";
 import {estimateReservationTokens,requestOutputLimit,normalizeProviderUsage,confirmedReservation,confirmedSettlement} from "@/lib/buildpulse/ai-reservation-policy";
@@ -65,7 +66,9 @@ async function budgetAllowed(task:BuildPulseAiTask){
  }
  return false;
 }
-async function recordSovraEngineering(task:BuildPulseAiTask,p:Provider,model:string,status:"success"|"failure",durationMs:number,attempt:number,usage?:Record<string,unknown>,error?:string,promptKey?:string,promptVersion?:number){const endpoint=env("SOVRA_ENGINEERING_ENDPOINT"),secret=env("SOVRA_LEARNING_INGEST_SECRET");if(!endpoint||!secret)return;const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),3500);try{await fetch(endpoint,{method:"POST",signal:controller.signal,headers:{"content-type":"application/json","x-sovra-learning-secret":secret},body:JSON.stringify({source_product:"BuildPulse AI",source_system:"tvk-group/buildpulse",task,provider:p,model,status,duration_ms:durationMs,attempt,usage:usage??{},prompt_key:promptKey??"",prompt_version:promptVersion??null,error_code:error?.slice(0,240)??"",metadata:{relationship:"SOVRA AI is the engineering and intelligence layer behind BuildPulse AI"}}),cache:"no-store"})}catch{}finally{clearTimeout(timer)}}
+async function recordSovraEngineering(task:BuildPulseAiTask,p:Provider,model:string,status:"success"|"failure",durationMs:number,attempt:number,usage?:Record<string,unknown>,error?:string,promptKey?:string,promptVersion?:number){
+ await postOptionalTelemetry(env("SOVRA_ENGINEERING_ENDPOINT"),env("SOVRA_LEARNING_INGEST_SECRET"),{source_product:"BuildPulse AI",source_system:"tvk-group/buildpulse",task,provider:p,model,status,duration_ms:durationMs,attempt,usage:usage??{},prompt_key:promptKey??"",prompt_version:promptVersion??null,error_code:error?.slice(0,240)??"",metadata:{relationship:"SOVRA AI is the engineering and intelligence layer behind BuildPulse AI"}});
+}
 async function reserveAttempt(task:BuildPulseAiTask,p:Provider,r:BuildPulseAiRequest):Promise<string|null>{
  if(process.env.BUILDPULSE_AI_ATOMIC_RESERVATIONS!=="1"){
   if(task==="public_chat")throw new Error("public_chat_reservations_required");
@@ -96,8 +99,8 @@ async function callOpenAiLike(base:string,key:string|undefined,model:string,prov
  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),timeout);
  try{
   const res=await fetch(base+"/chat/completions",{method:"POST",signal:controller.signal,redirect:"error",cache:"no-store",headers:{"content-type":"application/json",...(key?{authorization:"Bearer "+key}:{})},body:JSON.stringify({model,messages:[{role:"system",content:r.system},...(r.chatMessages??[{role:"user",content:r.input}])],temperature:r.temperature??0.2,max_tokens:requestOutputLimit(r.maxOutputTokens)})});
-  if(!res.ok){await res.body?.cancel().catch(()=>{});throw new Error("AI provider error "+res.status)}
-  const result=parseProviderAnswer(await boundedProviderJson(res));
+  if(!res.ok){void res.body?.cancel().catch(()=>{});throw new Error("AI provider error "+res.status)}
+  const result=parseProviderAnswer(await boundedProviderJson(res,undefined,controller.signal));
   return {provider,model,text:result.text,usage:result.usage};
  }finally{clearTimeout(timer)}
 }
@@ -121,7 +124,7 @@ export async function runBuildPulseAi(r:BuildPulseAiRequest):Promise<BuildPulseA
     out=await callOpenAiLike(connection.base,connection.key,connection.model,p,r);
    }catch(e){
     const message=e instanceof Error?e.message:"failed";
-    const code=/^AI provider error [1-5][0-9]{2}$/.test(message)?message:e instanceof Error&&e.name==="AbortError"?"provider_timeout":"provider_request_failed";
+    const code=/^AI provider error [1-5][0-9]{2}$/.test(message)?message:e instanceof Error&&(e.name==="AbortError"||e.message==="provider_response_timeout")?"provider_timeout":"provider_request_failed";
     const durationMs=Date.now()-started;errors.push(p+" attempt "+(attempt+1)+": "+code);
     console.warn("buildpulse_ai_failure",{task:r.task,provider:p,attempt:attempt+1,durationMs,error:code});
     await recordUsage(r.task,p,"unknown","failure",durationMs,attempt+1,undefined,code,r.promptKey,promptVersion,reservationId);
@@ -131,7 +134,7 @@ export async function runBuildPulseAi(r:BuildPulseAiRequest):Promise<BuildPulseA
     const durationMs=Date.now()-started;
     // Ledger failure is not a provider failure: do not issue another billable request.
     await recordUsage(r.task,p,out.model,"success",durationMs,attempt+1,out.usage,undefined,r.promptKey,promptVersion,reservationId);
-    console.info("buildpulse_ai_success",{task:r.task,provider:p,model:out.model,attempt:attempt+1,durationMs,usage:out.usage});return out;
+    console.info("buildpulse_ai_success",{task:r.task,provider:p,model:out.model,attempt:attempt+1,durationMs,usage:normalizeProviderUsage(out.usage)});return out;
    }
   }
  }

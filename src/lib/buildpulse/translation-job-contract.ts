@@ -1,3 +1,4 @@
+import {sameDatabaseInstant as sameInstant} from "./database-time-policy";
 import {articleLocale,articleSegments,type ArticleLocale,type ArticleText} from "./article-translation-policy";
 type Obj=Record<string,unknown>;
 const object=(v:unknown):v is Obj=>!!v&&typeof v==="object"&&!Array.isArray(v);
@@ -11,10 +12,6 @@ export function parseTranslationClaim(v:unknown):TranslationClaim{
  const locale=articleLocale(v.locale);
  if(v.kind!=="claimed"||!uuid(v.job_id)||!uuid(v.story_id)||!uuid(v.article_id)||!uuid(v.lease_token)||!locale||locale!==v.locale||typeof v.attempt!=="number"||!Number.isInteger(v.attempt)||v.attempt<1||v.attempt>5||!object(v.snapshot)||!object(v.snapshot.story)||!object(v.snapshot.article)||v.snapshot.story.id!==v.story_id||v.snapshot.article.id!==v.article_id)throw new Error("invalid_queue_claim");
  return {kind:"claimed",job_id:v.job_id,story_id:v.story_id,article_id:v.article_id,locale,lease_token:v.lease_token,attempt:v.attempt,snapshot:{story:v.snapshot.story,article:v.snapshot.article}};
-}
-function sameInstant(a:unknown,b:unknown){
- if(a===null||a===undefined)return b===null||b===undefined;
- return typeof a==="string"&&typeof b==="string"&&Number.isFinite(Date.parse(a))&&Date.parse(a)===Date.parse(b);
 }
 export function snapshotMatchesInput(job:ClaimedTranslationJob,current:{story:Obj;article:ArticleText&{id:string}}){
  const s=job.snapshot.story,a=job.snapshot.article;

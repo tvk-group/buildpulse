@@ -2,12 +2,17 @@ name: Supply Chain Evidence
 
 on:
   push:
-    branches: [main]
+    branches: [main, review/supabase-phase10-20261207]
   pull_request:
     branches: [main]
   schedule:
     - cron: "41 4 * * 1"
   workflow_dispatch:
+    inputs:
+      expected_revision:
+        description: Exact reviewed 40-character Git commit SHA
+        required: true
+        type: string
 
 permissions:
   contents: read
@@ -16,11 +21,29 @@ jobs:
   dependency-and-sbom:
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    env:
+      NPM_CONFIG_REGISTRY: https://registry.npmjs.org/
+      NPM_CONFIG_IGNORE_SCRIPTS: 'true'
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
+
+      - name: Bind manual qualification to reviewed revision
+        shell: bash
+        env:
+          EXPECTED_REVISION: ${{ inputs.expected_revision }}
+        run: |
+          set -euo pipefail
+          if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then
+            if [[ ! "$EXPECTED_REVISION" =~ ^[0-9a-f]{40}$ || "$EXPECTED_REVISION" != "$GITHUB_SHA" ]]; then
+              echo "Manual qualification requires the exact reviewed commit" >&2
+              exit 1
+            fi
+          fi
+      - name: Verify exact pristine checkout
+        run: python3 scripts/aws_source_preflight.py --root "$GITHUB_WORKSPACE" --revision "$GITHUB_SHA"
 
       - name: Set up Node
         uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
@@ -45,7 +68,7 @@ jobs:
         run: test -s buildpulse-sbom.cdx.json
 
       - name: Upload SBOM evidence
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: buildpulse-sbom-cyclonedx
           path: buildpulse-sbom.cdx.json

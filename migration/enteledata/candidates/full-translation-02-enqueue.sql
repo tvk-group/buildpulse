@@ -1,7 +1,7 @@
 -- Apply only after full-translation-01-schema.sql in an isolated rehearsal.
 BEGIN;
 CREATE FUNCTION public.bp_full_translation_snapshot(p_story uuid)
-RETURNS jsonb LANGUAGE sql STABLE SECURITY INVOKER SET search_path=pg_catalog,public SET timezone='UTC' AS $
+RETURNS jsonb LANGUAGE sql STABLE SECURITY INVOKER SET search_path=pg_catalog,public SET timezone='UTC' AS $$
  SELECT jsonb_build_object(
   'story',jsonb_build_object('id',s.id,'verification_state',s.verification_state,'publication_state',s.publication_state,'verified_at',s.verified_at,'verified_by',s.verified_by,'corrected_at',s.corrected_at,'canonical_source_url',s.canonical_source_url),
   'article',jsonb_build_object('id',a.id,'headline',a.headline,'dek',a.dek,'body_markdown',a.body_markdown,'key_facts',a.key_facts,'why_it_matters',a.why_it_matters,'context',a.context,'generation_state',a.generation_state,'published_at',a.published_at,'generated_by',a.generated_by,'evidence',a.evidence))

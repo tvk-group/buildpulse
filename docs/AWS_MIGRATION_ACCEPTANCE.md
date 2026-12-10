@@ -14,7 +14,7 @@ AWS target hosting; EnteleDATA target backend; Railway and Supabase transitional
 9. Verify identity migration and session policy.
 10. Verify RLS and service-role isolation.
 11. Verify object storage and signed URLs.
-12. Verify all 16 Edge Function replacements.
+12. Verify every Edge Function replacement against the current edge inventory and independently qualified runtime evidence.
 13. Verify queues and scheduler leases.
 14. Verify agent actions and audit evidence.
 15. Verify editorial ingestion and publication.

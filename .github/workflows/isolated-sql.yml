@@ -2,12 +2,22 @@ name: BuildPulse isolated SQL qualification
 
 on:
   push:
-    branches: [work/aws-migration-full-edition]
+    branches: [work/aws-migration-full-edition, review/supabase-phase10-20261207]
     paths:
       - 'migration/enteledata/candidates/**'
       - 'migration/enteledata/tests/**'
+      - 'supabase/review/2026-12-07/membership_review/**'
+      - 'scripts/aws_source_preflight.py'
+      - 'scripts/check-migration-sql*.mjs'
       - '.github/workflows/isolated-sql.yml'
+  pull_request:
+    branches: [work/aws-migration-full-edition, main]
   workflow_dispatch:
+    inputs:
+      expected_revision:
+        description: Exact reviewed 40-character Git commit SHA
+        required: true
+        type: string
 
 permissions:
   contents: read
@@ -44,11 +54,36 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # existing TVK pinned checkout
         with:
           persist-credentials: false
+      - name: Bind manual qualification to reviewed revision
+        shell: bash
+        env:
+          EXPECTED_REVISION: ${{ inputs.expected_revision }}
+        run: |
+          set -euo pipefail
+          if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then
+            if [[ ! "$EXPECTED_REVISION" =~ ^[0-9a-f]{40}$ || "$EXPECTED_REVISION" != "$GITHUB_SHA" ]]; then
+              echo "Manual qualification requires the exact reviewed commit" >&2
+              exit 1
+            fi
+          fi
+      - name: Verify exact pristine checkout
+        id: source_gate
+        run: python3 scripts/aws_source_preflight.py --root "$GITHUB_WORKSPACE" --revision "$GITHUB_SHA"
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Validate migration SQL lexical preflight
+        run: |
+          node --test scripts/check-migration-sql.test.mjs
+          node scripts/check-migration-sql.mjs
       - name: Prepare isolated fixture roles and databases
+        id: fixture_setup
         shell: bash
         run: |
           set -euo pipefail
           command -v psql
+          server_version="$(psql -X -w -v ON_ERROR_STOP=1 -Atq -d postgres -c 'SHOW server_version_num')"
+          [[ "$server_version" =~ ^16[0-9]{4}$ ]] || { echo 'Expected PostgreSQL 16 fixture service' >&2; exit 1; }
           psql -X -v ON_ERROR_STOP=1 -d postgres <<'SQL'
           CREATE ROLE anon NOLOGIN;
           CREATE ROLE authenticated NOLOGIN;
@@ -61,22 +96,85 @@ jobs:
           CREATE DATABASE buildpulse_agent_governance_test_ci;
           SQL
       - name: Execute translation fixture
+        if: ${{ !cancelled() && steps.fixture_setup.outcome == 'success' }}
         run: psql -X -v ON_ERROR_STOP=1 -d buildpulse_translation_test_ci -f migration/enteledata/tests/full-translation-queue-rehearsal.sql
       - name: Execute reporting fixture
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && steps.fixture_setup.outcome == 'success' }}
         run: psql -X -v ON_ERROR_STOP=1 -d buildpulse_reporting_test_ci -f migration/enteledata/tests/reporting-queue-rehearsal.sql
       - name: Execute atomic article release fixture
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && steps.fixture_setup.outcome == 'success' }}
         run: psql -X -v ON_ERROR_STOP=1 -d buildpulse_article_release_test_ci -f migration/enteledata/tests/article-release-rehearsal.sql
 
       - name: Execute atomic AI reservation fixture
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && steps.fixture_setup.outcome == 'success' }}
         run: psql -X -v ON_ERROR_STOP=1 -d buildpulse_ai_budget_test_ci -f migration/enteledata/tests/ai-budget-reservation-rehearsal.sql
 
       - name: Execute public chat admission and legacy bridge fixture
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && steps.fixture_setup.outcome == 'success' }}
         run: psql -X -v ON_ERROR_STOP=1 -d buildpulse_chat_bridge_test_ci -f migration/enteledata/tests/public-chat-bridge-rehearsal.sql
 
       - name: Execute agent governance fixture
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && steps.fixture_setup.outcome == 'success' }}
         run: psql -X -v ON_ERROR_STOP=1 -d buildpulse_agent_governance_test_ci -f migration/enteledata/tests/agent-governance-rehearsal.sql
+
+      - name: Execute pure membership result-classifier tests
+        id: membership_classifier
+        if: ${{ !cancelled() && steps.source_gate.outcome == 'success' }}
+        run: python3 -B supabase/review/2026-12-07/membership_review/test_qualification_result.py
+
+      # The membership runner requires a real postgres owner and a loopback or
+      # Unix-socket database. The existing Docker service exposes a bridge
+      # address and uses fixture_admin, so it is not an eligible target.
+      - name: Execute governed membership regression in a private local cluster
+        if: ${{ !cancelled() && steps.source_gate.outcome == 'success' && steps.membership_classifier.outcome == 'success' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          test "$(id -u)" -ne 0
+          # Membership review targets PostgreSQL 17 (historical hosted evidence: 17.12.0.000).
+          # PostgreSQL 16 general fixtures are a separate compatibility lane, not membership parity.
+          # Require an approved installed PostgreSQL 17 toolchain; never silently fall back to 16.
+          pg_bin=/usr/lib/postgresql/17/bin
+          if ! test -x "$pg_bin/pg_ctl"; then
+            command -v pg_config
+            pg_bin="$(pg_config --bindir)"
+          fi
+          [[ "$pg_bin" == /* ]]
+          for cmd in initdb pg_ctl createdb psql; do
+            test -x "$pg_bin/$cmd"
+            version="$(LC_ALL=C "$pg_bin/$cmd" --version)"
+            [[ "$version" =~ ^(initdb|pg_ctl|createdb|psql)[[:space:]]\(PostgreSQL\)[[:space:]]17\.[0-9]+([[:space:]].*)?$ ]] || { echo "PostgreSQL 17 required: $cmd" >&2; exit 1; }
+          done
+          python_bin="$(command -v python3)"
+          "$pg_bin/pg_ctl" --version
+          "$pg_bin/psql" --version
+          cluster="$(mktemp -d /tmp/buildpulse-membership.XXXXXXXX)"
+          mkdir "$cluster/socket"
+          # Do not inherit service PG* variables, credentials or client config.
+          clean_env() {
+            env -i PATH=/usr/bin:/bin HOME="$cluster" LC_ALL=C "$@"
+          }
+          cleanup() {
+            rc=$?
+            trap - EXIT
+            if test -s "$cluster/data/postmaster.pid"; then
+              if ! clean_env "$pg_bin/pg_ctl" -D "$cluster/data" -m fast -w -t 30 stop; then
+                echo "Disposable cluster shutdown failed" >&2
+                exit 1
+              fi
+            fi
+            rm -rf -- "$cluster"
+            exit "$rc"
+          }
+          trap cleanup EXIT
+          clean_env "$pg_bin/initdb" -D "$cluster/data" -U postgres --auth-local=trust --auth-host=reject --no-locale --encoding=UTF8
+          # No TCP listener; trust authentication is confined to a mode-0700 socket directory.
+          clean_env "$pg_bin/pg_ctl" -D "$cluster/data" -l "$cluster/postgres.log" -w -t 30 \
+            -o "-c listen_addresses='' -c unix_socket_directories='$cluster/socket' -p 55432" start
+          server_version="$(clean_env "$pg_bin/psql" -X -w -v ON_ERROR_STOP=1 -Atq -h "$cluster/socket" -p 55432 -U postgres -d postgres -c 'SHOW server_version_num')"
+          [[ "$server_version" =~ ^17[0-9]{4}$ ]] || { echo 'Expected PostgreSQL 17 private fixture cluster' >&2; exit 1; }
+          clean_env "$pg_bin/createdb" -h "$cluster/socket" -p 55432 -U postgres -w tvk_test_membership_ci
+          clean_env "$python_bin" supabase/review/2026-12-07/membership_review/run_regression.py \
+            --host "$cluster/socket" --port 55432 --user postgres --database tvk_test_membership_ci \
+            --psql "$pg_bin/psql" --allow-local-fixtures
