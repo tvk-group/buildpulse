@@ -1,6 +1,9 @@
 #!/usr/bin/env python3
 """Record exact Phase 9 review coverage, never production acceptance."""
 import json
+import os
+import re
+import stat
 from pathlib import Path
 import runpy
 import sys
@@ -49,7 +52,45 @@ class Result(unittest.TestResult):
         super().addSuccess(test)
         self.passed.append(test._testMethodName)
 
-def review(root):
+def check_dir(p, uid):
+    s = p.lstat()
+    if not stat.S_ISDIR(s.st_mode) or s.st_uid != uid or s.st_mode & 0o077:
+        raise ValueError("not private")
+
+def expected_dsn(p):
+    return f"host={p}/socket port=55433 dbname=phase9_regression_ci user=postgres"
+
+def validate_identity(row, p):
+    expected = ("phase9_regression_ci", None, "postgres", str(p/"data"), str(p/"socket"), "55433")
+    if tuple(row) != expected:
+        raise ValueError("unexpected fixture identity")
+
+def admit_fixture(cluster):
+    # The archived harness can reset schemas; independently verify the target
+    # before importing it. No ambient libpq profile, TCP, or tunnel.
+    if os.geteuid() == 0 or not re.fullmatch(r"/tmp/buildpulse-phase9\.[A-Za-z0-9]{8}", str(cluster)):
+        raise ValueError("private non-root fixture cluster required")
+    if any(k.startswith("PG") for k in os.environ):
+        raise ValueError("ambient libpq environment prohibited")
+    if os.environ.get("PHASE9_ALLOW_RESET") != "local-fixtures-only" or os.environ.get("PHASE9_TEST_DSN") != expected_dsn(cluster):
+        raise ValueError("fixture consent or exact DSN missing")
+    for path in (cluster, cluster/"data", cluster/"socket"):
+        check_dir(path, os.geteuid())
+    if (cluster/"data"/"PG_VERSION").read_text().strip() != "17":
+        raise ValueError("PostgreSQL 17 fixture required")
+    info = (cluster/"socket"/".s.PGSQL.55433").lstat()
+    if not stat.S_ISSOCK(info.st_mode) or info.st_uid != os.geteuid():
+        raise ValueError("private fixture socket required")
+    import psycopg
+    with psycopg.connect(expected_dsn(cluster), connect_timeout=5,
+                         options="-c default_transaction_read_only=on",
+                         autocommit=True) as conn:
+        with conn.cursor() as cur:
+            cur.execute("SELECT current_database()::text, inet_server_addr()::text, current_user::text, current_setting('data_directory'), current_setting('unix_socket_directories'), current_setting('port')")
+            validate_identity(cur.fetchone(), cluster)
+
+def review(root, cluster):
+    admit_fixture(cluster)
     # Invoke only via run_phase9_isolated_pg17.sh, after source/fixture admission.
     path = root / "supabase/review/2026-12-07/phase9_behavior_review/test_phase9.py"
     module = runpy.run_path(str(path), run_name="phase9_review")
@@ -73,8 +114,8 @@ def review(root):
     }
 
 if __name__ == "__main__":
-    if len(sys.argv) != 1:
-        raise SystemExit("No arbitrary harness path permitted")
-    receipt = review(Path(__file__).resolve().parents[1])
+    if len(sys.argv) != 2:
+        raise SystemExit("Explicit private fixture cluster required; use isolated runner")
+    receipt = review(Path(__file__).resolve().parents[1], Path(sys.argv[1]))
     print(json.dumps(receipt, sort_keys=True))
     raise SystemExit(0 if receipt["review_suite_passed"] else 1)
