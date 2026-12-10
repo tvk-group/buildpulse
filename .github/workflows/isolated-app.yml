@@ -71,6 +71,8 @@ jobs:
         run: |
           node scripts/check-container-build-env.mjs
           node scripts/check-lockfile.mjs
+      - name: Static payment verifier source invariants (no runtime access)
+        run: npm run check:payment-verifiers
       - name: Install locked dependencies without lifecycle hooks
         id: dependencies
         run: npm ci --ignore-scripts --no-audit --no-fund
