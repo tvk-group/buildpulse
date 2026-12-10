@@ -1,9 +1,6 @@
+import {databaseInstant as instant} from "./database-time-policy";
 export type CorrectionSource={verification_state?:unknown;publication_state?:unknown;verified_at?:unknown;corrected_at?:unknown};
 export type ExistingArticle={generation_state?:unknown;generated_by?:unknown;published_at?:unknown;reviewed_at?:unknown;updated_at?:unknown};
-function instant(value:unknown):number|null{
- if(typeof value!=="string"||!value.trim())return null;
- const n=Date.parse(value);return Number.isFinite(n)?n:null;
-}
 export function sourceVerifiedAfterCorrection(story:CorrectionSource):boolean{
  if(story.verification_state!=="verified"||!["active","corrected"].includes(String(story.publication_state)))return false;
  const verified=instant(story.verified_at);if(verified===null)return false;

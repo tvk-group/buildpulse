@@ -16,7 +16,11 @@ on:
       - 'supabase/migrations/**'
       - 'migration/enteledata/**'
       - 'vitest.config.*'
+      - 'eslint.config.mjs'
+      - 'supabase/functions/buildpulse-payment/**'
       - '.github/workflows/isolated-app.yml'
+  pull_request:
+    branches: [work/aws-migration-full-edition, main]
   workflow_dispatch:
     inputs:
       expected_revision:
@@ -71,6 +75,10 @@ jobs:
         run: |
           node scripts/check-container-build-env.mjs
           node scripts/check-lockfile.mjs
+      - name: Validate migration source inventory
+        run: |
+          npm run check:migration-inventories
+          npm run test:migration-inventories
       - name: Static payment verifier source invariants (no runtime access)
         run: npm run check:payment-verifiers
       - name: Install locked dependencies without lifecycle hooks
@@ -79,6 +87,15 @@ jobs:
       - name: Offline migration regression suite
         if: ${{ !cancelled() && steps.dependencies.outcome == 'success' }}
         run: npm run test:offline-migration
+      - name: Source syntax qualification
+        if: ${{ !cancelled() && steps.dependencies.outcome == 'success' }}
+        run: npm run check:source-hygiene
+      - name: Full lint
+        if: ${{ !cancelled() && steps.dependencies.outcome == 'success' }}
+        run: npm run lint
+      - name: Application unit tests
+        if: ${{ !cancelled() && steps.dependencies.outcome == 'success' }}
+        run: npm test
       - name: Full TypeScript check
         if: ${{ !cancelled() && steps.dependencies.outcome == 'success' }}
         run: npm run typecheck

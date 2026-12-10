@@ -1,3 +1,4 @@
+import {postOptionalTelemetry} from "@/lib/buildpulse/telemetry-endpoint-policy";
 import {NextRequest} from "next/server";
 import {createHash} from "node:crypto";
 import {ecosystemContext} from "@/lib/buildpulse/ecosystem-knowledge";
@@ -14,13 +15,9 @@ async function recordLearning(req:NextRequest,learning:Learning,eventType:"user_
  if(!learning||process.env.BUILDPULSE_SOVRA_LEARNING_ENABLED!=="1")return;
  const raw=process.env.SOVRA_LEARNING_ENDPOINT,secret=process.env.SOVRA_LEARNING_INGEST_SECRET,salt=process.env.SOVRA_LEARNING_VISITOR_SALT,consent=process.env.SOVRA_LEARNING_CONSENT_VERSION;
  if(!raw||!secret||!salt||!consent)return;
- let endpoint:URL;try{endpoint=new URL(raw);if(endpoint.protocol!=="https:"||endpoint.username||endpoint.password||endpoint.search||endpoint.hash)return}catch{return}
  const origin=new URL(req.url).origin.toLowerCase();
  const visitorHash=createHash("sha256").update(salt+"|"+origin+"|"+learning.visitorId).digest("hex");
- try{
-  const response=await fetch(endpoint,{method:"POST",redirect:"error",signal:AbortSignal.timeout(3500),headers:{"content-type":"application/json","x-sovra-learning-secret":secret},body:JSON.stringify({visitor_hash:visitorHash,learning_enabled:true,event_type:eventType,site:"BuildPulse",source_product:"BuildPulse AI",source_channel:"build-with-ai",origin,page_url:origin+"/build-with-ai",locale:learning.locale,locale_source:"buildpulse-workspace",voice_locale:learning.voiceLocale,accent:learning.accent,user_text:eventType==="user_message"?text.slice(0,4000):"",assistant_text:eventType==="assistant_reply"?text.slice(0,8000):"",consent_version:consent,metadata:{source_repo:"tvk-group/buildpulse",product_relation:"powered_by_sovra_ai"}}),cache:"no-store"});
-  await response.body?.cancel().catch(()=>{});
- }catch{/* Optional learning never controls inference success. */}
+ await postOptionalTelemetry(raw,secret,{visitor_hash:visitorHash,learning_enabled:true,event_type:eventType,site:"BuildPulse",source_product:"BuildPulse AI",source_channel:"build-with-ai",origin,page_url:origin+"/build-with-ai",locale:learning.locale,locale_source:"buildpulse-workspace",voice_locale:learning.voiceLocale,accent:learning.accent,user_text:eventType==="user_message"?text.slice(0,4000):"",assistant_text:eventType==="assistant_reply"?text.slice(0,8000):"",consent_version:consent,metadata:{source_repo:"tvk-group/buildpulse",product_relation:"powered_by_sovra_ai"}});
 }
 export async function GET(){
  const state=await publicChatAvailability();

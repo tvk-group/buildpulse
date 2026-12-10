@@ -8,7 +8,10 @@ on:
       - 'migration/enteledata/tests/**'
       - 'supabase/review/2026-12-07/membership_review/**'
       - 'scripts/aws_source_preflight.py'
+      - 'scripts/check-migration-sql*.mjs'
       - '.github/workflows/isolated-sql.yml'
+  pull_request:
+    branches: [work/aws-migration-full-edition, main]
   workflow_dispatch:
     inputs:
       expected_revision:
@@ -66,6 +69,13 @@ jobs:
       - name: Verify exact pristine checkout
         id: source_gate
         run: python3 scripts/aws_source_preflight.py --root "$GITHUB_WORKSPACE" --revision "$GITHUB_SHA"
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Validate migration SQL lexical preflight
+        run: |
+          node --test scripts/check-migration-sql.test.mjs
+          node scripts/check-migration-sql.mjs
       - name: Prepare isolated fixture roles and databases
         id: fixture_setup
         shell: bash
