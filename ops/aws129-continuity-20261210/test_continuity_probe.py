@@ -1,6 +1,7 @@
 import unittest
 import hashlib
 from continuity_probe import APEX,WWW,CSP,validate
+from continuity_contract import page_digest,redirect_valid
 B=b"fixture"
 D=hashlib.sha256(B).hexdigest()
 H=[("Content-Type","text/html"),("Cache-Control","no-store"),("Content-Security-Policy",CSP),("X-Content-Type-Options","nosniff"),("Referrer-Policy","no-referrer"),("X-Robots-Tag","noindex,nofollow,noarchive")]
@@ -14,7 +15,23 @@ class Test(unittest.TestCase):
     def test_cookie(self): self.assertIn("state",validate(APEX,"/",503,H+[("Set-Cookie","x=y")],B,D))
     def test_csp(self): self.assertIn("csp",validate(APEX,"/",503,H+[("Content-Security-Policy",CSP)],B,D))
     def test_encoding(self): self.assertIn("encoding",validate(APEX,"/",503,H+[("Content-Encoding","gzip")],B,D))
-    def test_redirect(self): self.assertEqual(validate(WWW,"/news",308,[("Location","https://"+APEX+"/news")],b"",D),[])
+    def test_redirect(self): self.assertEqual(validate(WWW,"/news",308,[("Location","https://"+APEX+"/news"),("Cache-Control","no-store")],b"",D),[])
     def test_bad_redirect(self): self.assertEqual(validate(WWW,"/news",301,[("Location","https://example.invalid/")],b"",D),["redirect"])
     def test_apex_redirect(self): self.assertIn("status",validate(APEX,"/",308,[],b"",D))
     def test_redirect_cookie(self): self.assertEqual(validate(WWW,"/",308,[("Location","https://"+APEX+"/"),("Set-Cookie","x=y")],b"",D),["redirect"])
+
+    def test_www_503_rejected(self): self.assertEqual(validate(WWW,"/",503,H,B,D),["redirect"])
+    def test_unknown_host(self): self.assertEqual(validate("other.invalid","/",503,H,B,D),["host"])
+    def test_page_pin(self):
+        pin=hashlib.sha1(b"blob 7\0"+B).hexdigest()
+        self.assertEqual(page_digest(B,pin),D)
+        for bad in (b"",b"altered",b"x"*4097):
+            with self.assertRaises(ValueError): page_digest(bad,pin)
+    def test_redirect_contract(self):
+        h=[("Location","https://"+APEX+"/news"),("Cache-Control","no-store")]
+        self.assertTrue(redirect_valid(APEX,"/news",308,h,b""))
+        for status in (200,301,302,503): self.assertFalse(redirect_valid(APEX,"/news",status,h,b""))
+        for headers in (h[:1],h+[("Location","https://example.invalid")],h+[("Set-Cookie","x=y")],h+[("WWW-Authenticate","Basic")],h+[("Cache-Control","public")]):
+            self.assertFalse(redirect_valid(APEX,"/news",308,headers,b""))
+        self.assertFalse(redirect_valid(APEX,"/news",308,h,b"x"*65537))
+        self.assertFalse(redirect_valid(APEX,"/news",308,[("Location","https://example.invalid"),h[1]],b""))

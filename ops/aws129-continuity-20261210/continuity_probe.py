@@ -5,6 +5,8 @@ import ssl
 import json
 import sys
 from pathlib import Path
+from continuity_contract import page_digest, redirect_valid
+APPROVED_BLOB = "525c98e547ad51b2488a58c4d21fd8f728f623b4"
 APEX = "buildpulse.news"
 WWW = "www.buildpulse.news"
 CSP = "default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
@@ -13,8 +15,10 @@ LIMIT = 65536
 def validate(host, path, status, headers, body, digest):
     def get(key):
         return [v.strip() for k,v in headers if k.lower()==key]
-    if host == WWW and status in (301,308):
-        return [] if get("location")==["https://"+APEX+path] and not get("set-cookie") else ["redirect"]
+    if host == WWW:
+        return [] if redirect_valid(APEX,path,status,headers,body) else ["redirect"]
+    if host != APEX:
+        return ["host"]
     checks = {
         "status": status==503,
         "body": len(body)<=LIMIT and hashlib.sha256(body).hexdigest()==digest,
@@ -45,9 +49,10 @@ def main():
         raise SystemExit("Usage: continuity_probe.py APPROVED_INDEX_HTML")
     with Path(sys.argv[1]).open("rb") as stream:
         page=stream.read(LIMIT+1)
-    if not page or len(page)>LIMIT:
-        raise SystemExit("Invalid approved page")
-    digest=hashlib.sha256(page).hexdigest()
+    try:
+        digest=page_digest(page,APPROVED_BLOB)
+    except ValueError as exc:
+        raise SystemExit(str(exc))
     results={host+path:probe(host,path,digest) for host in (APEX,WWW) for path in ("/","/news","/account","/api/health")}
     passed=not any(results.values())
     print(json.dumps({"continuity_passed":passed,"release_authorized":False,"page_sha256":digest,"errors":results},sort_keys=True))
