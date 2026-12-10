@@ -1,6 +1,34 @@
 import { pathToFileURL } from "node:url";
 import { resolve } from "node:path";
 
+// Runtime-only credentials from the documented application environment and AWS credential chain.
+// Explicit names preserve legitimate public build configuration; this is not a substitute for isolated build identity.
+const runtimeCredentialNames=new Set([
+ "SUPABASE_SECRET_KEY",
+ "SUPABASE_SERVICE_ROLE_KEY",
+ "CRON_SECRET",
+ "AWS_SECRET_ACCESS_KEY",
+ "AWS_SESSION_TOKEN",
+ "BUILDPULSE_REVIEW_SECRET",
+ "BUILDPULSE_PREFERENCES_SECRET",
+ "PROTON_SMTP_TOKEN",
+ "RESEND_API_KEY",
+ "BREVO_API_KEY",
+ "BREVO_WEBHOOK_SECRET",
+ "MARKETING_UNSUBSCRIBE_SECRET",
+ "BUILDPULSE_LOCAL_AI_API_KEY",
+ "NVIDIA_NIM_API_KEY",
+ "OPENAI_API_KEY",
+ "TWELVE_DATA_API_KEY",
+ "FINNHUB_API_KEY",
+ "FRED_API_KEY",
+ "NASDAQ_DATA_LINK_API_KEY",
+ "SOVRA_LEARNING_INGEST_SECRET",
+ "SOVRA_LEARNING_VISITOR_SALT",
+ "AWS_ACCESS_KEY_ID",
+ "AWS_SECURITY_TOKEN",
+]);
+
 export function validateContainerBuildEnv(env){
  const errors=[];
  for(const name of ["BUILDPULSE_BACKEND_PROVIDER","NEXT_PUBLIC_BUILDPULSE_BACKEND_PROVIDER"]){
@@ -14,7 +42,7 @@ export function validateContainerBuildEnv(env){
  }catch{errors.push("NEXT_PUBLIC_SUPABASE_URL is required as an HTTPS origin")}
  if(!/^sb_publishable_[A-Za-z0-9_-]+$/.test(key))errors.push("NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY must be an explicit publishable key");
  for(const name of Object.keys(env)){
-  if(/^(SUPABASE_SECRET_KEY|SUPABASE_SERVICE_ROLE_KEY|CRON_SECRET|AWS_SECRET_ACCESS_KEY|AWS_SESSION_TOKEN)$/.test(name)&&env[name])errors.push("Privileged runtime credential present at build: "+name);
+  if(runtimeCredentialNames.has(name)&&env[name])errors.push("Privileged runtime credential present at build: "+name);
   if(/^NEXT_PUBLIC_/.test(name)&&/(SECRET|SERVICE_ROLE|PRIVATE_KEY|PASSWORD|ACCESS_TOKEN)/i.test(name)&&env[name])errors.push("Prohibited public environment variable: "+name);
  }
  return errors;
