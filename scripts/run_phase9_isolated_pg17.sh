@@ -53,5 +53,5 @@ clean_env "$pg_bin/createdb" -h "$cluster/socket" -p 55433 -U postgres -w phase9
 printf '%s\n' 'REVIEW ONLY: suite includes baseline defect reproduction and proposed guard cases; a pass is not release authorization.'
 clean_env env PHASE9_ALLOW_RESET=local-fixtures-only \
   "PHASE9_TEST_DSN=host=$cluster/socket port=55433 dbname=phase9_regression_ci user=postgres" \
-  "$python_bin" -I -B "$root/supabase/review/2026-12-07/phase9_behavior_review/test_phase9.py"
+  "$python_bin" -I -B "$root/scripts/phase9_review_result.py"
 printf '%s\n' 'Phase 9 review suite completed; production_apply_authorized=false'
