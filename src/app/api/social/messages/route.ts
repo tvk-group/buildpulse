@@ -44,8 +44,8 @@ export async function POST(req: NextRequest) {
   const since = new Date(Date.now() - 60000).toISOString();
   const {count, error: rateError} = await db.from("buildpulse_social_messages")
     .select("id", {head: true, count: "exact"}).eq("sender_id", user.id).gte("created_at", since);
-  if (rateError) return NextResponse.json({ok: false, error: "rate_check_failed"}, {status: 503});
-  if ((count ?? 0) >= 30) return rateLimited();
+  if (rateError || typeof count !== "number" || !Number.isSafeInteger(count) || count < 0) return NextResponse.json({ok: false, error: "rate_check_failed"}, {status: 503});
+  if (count >= 30) return rateLimited();
 
   const {data, error} = await db.from("buildpulse_social_messages").insert({
     conversation_id: conversationId, sender_id: user.id, ciphertext, nonce,
@@ -62,7 +62,7 @@ export async function POST(req: NextRequest) {
     }
     return NextResponse.json({ok: false, error: "message_send_failed"}, {status: 403});
   }
-  if (!data) return NextResponse.json({ok: false, error: "message_send_failed"}, {status: 503});
+  if (!data || typeof data.id !== "string" || !data.id || typeof data.created_at !== "string" || !Number.isFinite(Date.parse(data.created_at))) return NextResponse.json({ok: false, error: "message_send_failed"}, {status: 503});
   return NextResponse.json({ok: true, message: data});
 }
 

@@ -34,6 +34,9 @@ export async function POST(req: NextRequest) {
     .select("id,status,eligible_at").eq("user_id", user.id).maybeSingle();
   if (lookupError) return NextResponse.json({ok: false, error: "deletion_status_failed"}, {status: 500});
   if (existing?.status === "pending") {
+    if (typeof existing.eligible_at !== "string" || !Number.isFinite(Date.parse(existing.eligible_at))) {
+      return NextResponse.json({ok: false, error: "deletion_status_failed"}, {status: 500});
+    }
     return NextResponse.json({ok: true, idempotent: true, eligibleAt: existing.eligible_at});
   }
   if (existing && ["processing", "completed"].includes(existing.status)) {
