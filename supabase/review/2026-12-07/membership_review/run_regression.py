@@ -7,11 +7,13 @@ installing the draft repair. Source fixtures omit unrelated application tables.
 """
 from __future__ import annotations
 import argparse
+import hashlib
 import json
 import os
 import re
 import subprocess
 from pathlib import Path
+from qualification_result import classify_result, TARGET_BEGIN, TARGET_END
 
 ROOT = Path(__file__).resolve().parent
 PARSER = argparse.ArgumentParser(description=__doc__)
@@ -55,7 +57,7 @@ def setup(path: str) -> None:
 def user_id(n: int) -> str:
     return f'00000000-0000-0000-0000-{n:012d}'
 
-def transaction(sql: str, actor: int | None = 1, role: str = 'authenticated') -> str:
+def transaction(sql: str, actor: int | None = 1, role: str = 'authenticated', preflight: str = '') -> str:
     claims = {'role': role}
     if actor is not None:
         claims['sub'] = user_id(actor)
@@ -72,25 +74,53 @@ def transaction(sql: str, actor: int | None = 1, role: str = 'authenticated') ->
         raise exception 'fixture_row_security_inactive';
       end if;
     end $role_check$;"""
-    return f"begin; set local role {role}; set local request.jwt.claims = '{value}';\n{check_role}\n{sql}\nrollback;"
+    return (f"begin; set local role {role}; set local request.jwt.claims = '{value}';\n"
+            f"{check_role}\n{preflight}\n\\echo {TARGET_BEGIN}\n{sql}\n"
+            f"rollback;\n\\echo {TARGET_END}\n")
 
 def case(name: str, sql: str, *, actor: int | None = 1, role: str = 'authenticated',
-         expected: str | None = None, error: str | None = None) -> None:
-    r = psql(transaction(sql, actor, role))
-    if error is not None:
-        passed = r.returncode != 0 and error in r.stderr
-    else:
-        passed = r.returncode == 0 and (expected is None or r.stdout.strip() == expected)
+         expected: str | None = None, error: str | None = None,
+         preflight: str = '') -> None:
+    r = psql(transaction(sql, actor, role, preflight))
+    passed, assertion_output = classify_result(r.returncode, r.stdout, r.stderr, expected, error)
     result = {'case': name, 'passed': passed, 'returncode': r.returncode,
-              'stdout': r.stdout.strip(), 'stderr': r.stderr.strip()}
+              'stdout': assertion_output, 'raw_stdout': r.stdout.strip(), 'stderr': r.stderr.strip()}
     RESULTS.append(result)
     print(('PASS' if passed else 'FAIL')+': '+name, flush=True)
+
+# Verify the historical Phase 9 source before any fixture write.
+phase9_path = ROOT / 'sources/20261027174500_require_governed_social_membership_rpc.sql'
+phase9_bytes = phase9_path.read_bytes()
+phase9_blob = hashlib.sha1(b'blob ' + str(len(phase9_bytes)).encode('ascii') + b'\0' + phase9_bytes).hexdigest()
+if phase9_blob != '725f05dd41218c74a35a856d5536dc6a7e0e9124':
+    raise SystemExit('Historical membership migration blob differs')
 
 setup('fixture.sql')
 setup('sources/090_buildpulse_social_core.sql')
 setup('sources/130_social_private_authorization_boundary.sql')
 setup('sources/131_private_session_inventory_boundary.sql')
 setup('fixture-seed.sql')
+# Prove the historical REVOKE changes the ACL, rather than only replaying it
+# after the fixture seed already revoked INSERT. Temporary grants and the
+# historical revoke are atomic; a failed assertion cannot leave grants behind.
+phase9_transition = psql("""begin;
+grant insert on public.buildpulse_social_members to anon, authenticated;
+do $before$ begin
+  if not has_table_privilege('anon','public.buildpulse_social_members','INSERT')
+     or not has_table_privilege('authenticated','public.buildpulse_social_members','INSERT') then
+    raise exception 'phase9_fixture_insert_grants_missing';
+  end if;
+end $before$;
+""" + phase9_bytes.decode('utf-8') + """
+do $after$ begin
+  if has_table_privilege('anon','public.buildpulse_social_members','INSERT')
+     or has_table_privilege('authenticated','public.buildpulse_social_members','INSERT') then
+    raise exception 'phase9_fixture_insert_grants_not_revoked';
+  end if;
+end $after$;
+commit;""")
+if phase9_transition.returncode != 0:
+    raise RuntimeError(f'Phase 9 isolated ACL transition failed: {phase9_transition.stderr}')
 
 # The main source grants helper execution; demonstrate its intended operation.
 case('baseline invoker wrapper calls private definer',
@@ -128,7 +158,14 @@ case('public wrappers remain invoker',
 case('direct conversation insert remains denied',
      "insert into public.buildpulse_social_conversations(kind,title,created_by) values ('group','Bypass',auth.uid());", error='42501')
 case('direct membership insert remains denied',
-     "insert into public.buildpulse_social_members(conversation_id,user_id,role) values ('10000000-0000-0000-0000-000000000003',auth.uid(),'owner');", error='42501')
+     """insert into public.buildpulse_social_members(conversation_id,user_id,role)
+       values ('10000000-0000-0000-0000-000000000003',auth.uid(),'owner');""",
+     preflight="""do $acl$ begin
+       if has_table_privilege('authenticated','public.buildpulse_social_members','INSERT')
+          or has_table_privilege('anon','public.buildpulse_social_members','INSERT') then
+         raise exception 'historical_membership_insert_acl_not_revoked';
+       end if;
+     end $acl$;""", error='42501')
 
 # Both the wrapper and implementation enforce actor authorization.
 case('owner can invite a member',

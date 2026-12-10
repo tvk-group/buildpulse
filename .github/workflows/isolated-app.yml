@@ -1,15 +1,28 @@
 name: BuildPulse isolated application qualification
 on:
   push:
-    branches: [work/aws-migration-full-edition]
+    branches: [work/aws-migration-full-edition, review/supabase-phase10-20261207]
     paths:
       - 'src/**'
       - 'scripts/**'
       - 'package.json'
       - 'package-lock.json'
       - 'next.config.ts'
+      - 'tsconfig.json'
+      - 'public/**'
+      - 'Dockerfile'
+      - '.dockerignore'
+      - 'tests/**'
+      - 'supabase/migrations/**'
+      - 'migration/enteledata/**'
+      - 'vitest.config.*'
       - '.github/workflows/isolated-app.yml'
   workflow_dispatch:
+    inputs:
+      expected_revision:
+        description: Exact reviewed 40-character Git commit SHA
+        required: true
+        type: string
 permissions:
   contents: read
 concurrency:
@@ -39,10 +52,27 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: '22'
+      - name: Bind manual qualification to reviewed revision
+        shell: bash
+        env:
+          EXPECTED_REVISION: ${{ inputs.expected_revision }}
+        run: |
+          set -euo pipefail
+          if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then
+            if [[ ! "$EXPECTED_REVISION" =~ ^[0-9a-f]{40}$ || "$EXPECTED_REVISION" != "$GITHUB_SHA" ]]; then
+              echo "Manual qualification requires the exact reviewed commit" >&2
+              exit 1
+            fi
+          fi
+      - name: Verify exact pristine checkout
+        id: source_gate
+        run: python3 scripts/aws_source_preflight.py --root "$GITHUB_WORKSPACE" --revision "$GITHUB_SHA"
       - name: Validate fixture configuration
         run: |
           node scripts/check-container-build-env.mjs
           node scripts/check-lockfile.mjs
+      - name: Static payment verifier source invariants (no runtime access)
+        run: npm run check:payment-verifiers
       - name: Install locked dependencies without lifecycle hooks
         id: dependencies
         run: npm ci --ignore-scripts --no-audit --no-fund
@@ -57,3 +87,9 @@ jobs:
         env:
           BUILDPULSE_CONTAINER_BUILD: '1'
         run: npm run build
+      - name: Migration inventory checker regression suite
+        if: ${{ !cancelled() && steps.source_gate.outcome == 'success' }}
+        run: npm run test:migration-inventory
+      - name: Audit actual tracked migration inventory (no SQL execution)
+        if: ${{ !cancelled() && steps.source_gate.outcome == 'success' }}
+        run: npm run check:migration-inventory
