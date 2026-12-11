@@ -35,3 +35,22 @@ class Test(unittest.TestCase):
             self.assertFalse(redirect_valid(APEX,"/news",308,headers,b""))
         self.assertFalse(redirect_valid(APEX,"/news",308,h,b"x"*65537))
         self.assertFalse(redirect_valid(APEX,"/news",308,[("Location","https://example.invalid"),h[1]],b""))
+
+    def test_cache_conflicts(self):
+        for value in ("public, no-store","no-store, max-age=60","private",""):
+            headers=[(k,value if k.lower()=="cache-control" else v) for k,v in H]
+            self.assertIn("cache",validate(APEX,"/",503,headers,B,D))
+        self.assertIn("cache",validate(APEX,"/",503,H+[("Cache-Control","no-store")],B,D))
+    def test_authentication_challenges(self):
+        for key in ("WWW-Authenticate","Proxy-Authenticate"):
+            self.assertIn("state",validate(APEX,"/",503,H+[(key,"")],B,D))
+            self.assertFalse(redirect_valid(APEX,"/",308,[("Location","https://"+APEX+"/"),("Cache-Control","no-store"),(key,"")],b""))
+    def test_head_contract(self):
+        self.assertEqual(validate(APEX,"/",503,H,b"",D,"HEAD"),[])
+        self.assertIn("body",validate(APEX,"/",503,H,B,D,"HEAD"))
+        self.assertIn("body",validate(APEX,"/",503,H,b"",D,"GET"))
+        self.assertIn("body",validate(APEX,"/",503,H,b"x"*65537,D,"GET"))
+        self.assertEqual(validate(APEX,"/",503,H,B,D,"POST"),["method"])
+        headers=[("Location","https://"+APEX+"/"),("Cache-Control","no-store")]
+        self.assertEqual(validate(WWW,"/",308,headers,b"",D,"HEAD"),[])
+        self.assertEqual(validate(WWW,"/",308,headers,B,D,"HEAD"),["redirect"])

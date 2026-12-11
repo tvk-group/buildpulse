@@ -12,4 +12,4 @@ def redirect_valid(apex,path,status,headers,body):
         return [v.strip() for k,v in headers if k.lower()==key]
     return (status==308 and get("location")==["https://"+apex+path]
             and get("cache-control")==["no-store"] and not get("set-cookie")
-            and not get("www-authenticate") and len(body)<=65536)
+            and not get("www-authenticate") and not get("proxy-authenticate") and len(body)<=65536)

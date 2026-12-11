@@ -12,33 +12,35 @@ WWW = "www.buildpulse.news"
 CSP = "default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
 LIMIT = 65536
 
-def validate(host, path, status, headers, body, digest):
+def validate(host, path, status, headers, body, digest, method="GET"):
     def get(key):
         return [v.strip() for k,v in headers if k.lower()==key]
+    if method not in ("GET", "HEAD"):
+        return ["method"]
     if host == WWW:
-        return [] if redirect_valid(APEX,path,status,headers,body) else ["redirect"]
+        return [] if redirect_valid(APEX,path,status,headers,body) and (method != "HEAD" or body == b"") else ["redirect"]
     if host != APEX:
         return ["host"]
     checks = {
         "status": status==503,
-        "body": len(body)<=LIMIT and hashlib.sha256(body).hexdigest()==digest,
+        "body": (body == b"" if method == "HEAD" else len(body)<=LIMIT and hashlib.sha256(body).hexdigest()==digest),
         "content_type": len(get("content-type"))==1 and get("content-type")[0].split(";")[0].lower()=="text/html",
-        "cache": "no-store" in [x.strip().lower() for v in get("cache-control") for x in v.split(",")],
+        "cache": get("cache-control")==["no-store"],
         "csp": get("content-security-policy")==[CSP],
         "nosniff": get("x-content-type-options")==["nosniff"],
         "referrer": get("referrer-policy")==["no-referrer"],
         "robots": {"noindex","nofollow","noarchive"} <= {x.strip().lower() for v in get("x-robots-tag") for x in v.split(",")},
-        "state": not get("set-cookie") and not get("location"),
+        "state": not any(get(k) for k in ("set-cookie","location","www-authenticate","proxy-authenticate")),
         "encoding": get("content-encoding") in ([],["identity"]),
     }
     return [key for key,passed in checks.items() if not passed]
 
-def probe(host,path,digest):
+def probe(host,path,digest,method="GET"):
     conn=http.client.HTTPSConnection(host,timeout=10,context=ssl.create_default_context())
     try:
-        conn.request("GET",path,headers={"Accept-Encoding":"identity","Cache-Control":"no-cache"})
+        conn.request(method,path,headers={"Accept-Encoding":"identity","Cache-Control":"no-cache"})
         response=conn.getresponse()
-        return validate(host,path,response.status,response.getheaders(),response.read(LIMIT+1),digest)
+        return validate(host,path,response.status,response.getheaders(),response.read(LIMIT+1),digest,method)
     except (OSError,http.client.HTTPException) as exc:
         return [type(exc).__name__]
     finally:
@@ -53,7 +55,7 @@ def main():
         digest=page_digest(page,APPROVED_BLOB)
     except ValueError as exc:
         raise SystemExit(str(exc))
-    results={host+path:probe(host,path,digest) for host in (APEX,WWW) for path in ("/","/news","/account","/api/health")}
+    results={method+" "+host+path:probe(host,path,digest,method) for host in (APEX,WWW) for path in ("/","/news","/account","/api/health") for method in ("GET","HEAD")}
     passed=not any(results.values())
     print(json.dumps({"continuity_passed":passed,"release_authorized":False,"page_sha256":digest,"errors":results},sort_keys=True))
     return 0 if passed else 1
