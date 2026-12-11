@@ -21,7 +21,7 @@ REQUIRED = (
 def git(root, *args):
     env = {k: v for k, v in os.environ.items() if not k.startswith('GIT_')}
     env.update(GIT_OPTIONAL_LOCKS='0', GIT_TERMINAL_PROMPT='0')
-    return subprocess.run(['git', '--no-optional-locks', '-c', 'core.fsmonitor=false',
+    return subprocess.run(['git', '--no-replace-objects', '--no-optional-locks', '-c', 'core.fsmonitor=false',
                            '-C', str(root), *args], env=env, check=True,
                           stdout=subprocess.PIPE, stderr=subprocess.PIPE).stdout
 
@@ -40,6 +40,8 @@ def inspect(root, expected):
         raise ValueError('unsupported Git object format')
     entries = {}
     errors = []
+    if git(root, 'for-each-ref', '--format=%(refname)', 'refs/replace/'):
+        errors.append(['replacement_refs_present', ''])
     for record in git(root, 'ls-tree', '-r', '-z', '--full-tree', head).split(b'\0'):
         if not record:
             continue
@@ -81,6 +83,8 @@ def inspect(root, expected):
         errors.append(['missing_tracked_public_assets', 'public/'])
     if git(root, 'status', '--porcelain=v1', '-z', '--untracked-files=all', '--ignored=matching'):
         errors.append(['checkout_not_pristine', ''])
+    if git(root, 'for-each-ref', '--format=%(refname)', 'refs/replace/') and not any(e[0] == 'replacement_refs_present' for e in errors):
+        errors.append(['replacement_refs_present', ''])
     if git(root, 'rev-parse', '--verify', 'HEAD').decode().strip() != head:
         errors.append(['head_changed_during_check', ''])
     return {'revision': head, 'tracked_entries': len(entries), 'errors': errors,
