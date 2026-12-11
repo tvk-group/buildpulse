@@ -6,6 +6,7 @@ import json
 import sys
 from pathlib import Path
 from continuity_contract import page_digest, redirect_valid
+from head_wire import head_request
 APPROVED_BLOB = "525c98e547ad51b2488a58c4d21fd8f728f623b4"
 APEX = "buildpulse.news"
 WWW = "www.buildpulse.news"
@@ -36,6 +37,12 @@ def validate(host, path, status, headers, body, digest, method="GET"):
     return [key for key,passed in checks.items() if not passed]
 
 def probe(host,path,digest,method="GET"):
+    if method == "HEAD":
+        try:
+            status, headers, body = head_request(host,path)
+            return validate(host,path,status,headers,body,digest,method)
+        except (OSError, ValueError) as exc:
+            return [type(exc).__name__]
     conn=http.client.HTTPSConnection(host,timeout=10,context=ssl.create_default_context())
     try:
         conn.request(method,path,headers={"Accept-Encoding":"identity","Cache-Control":"no-cache"})
