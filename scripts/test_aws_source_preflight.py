@@ -44,6 +44,29 @@ class SourceGateTests(unittest.TestCase):
         self.assertFalse(r['release_authorized'])
         self.assertEqual(r['revision'], self.head)
 
+    def test_replacement_tree_is_rejected(self):
+        original = self.head
+        self.write('Dockerfile', 'replacement fixture\n')
+        self.commit()
+        replacement = self.head
+        self.git('reset', '--hard', original)
+        self.git('replace', original, replacement)
+        self.git('reset', '--hard', original)
+        self.head = original
+        self.assertEqual(self.git('status', '--porcelain=v1'), '')
+        self.assertEqual((self.root / 'Dockerfile').read_text(),
+                         'replacement fixture\n')
+        codes = self.codes()
+        self.assertIn('replacement_refs_present', codes)
+        self.assertIn('blob_mismatch', codes)
+
+    def test_unused_replacement_ref_is_rejected(self):
+        original = self.head
+        self.write('Dockerfile', 'second fixture\n')
+        self.commit()
+        self.git('replace', original, self.head)
+        self.assertIn('replacement_refs_present', self.codes())
+
     def test_short_revision(self):
         with self.assertRaises(ValueError): inspect(self.root, self.head[:7])
 
