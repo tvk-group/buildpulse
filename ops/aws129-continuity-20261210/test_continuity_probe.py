@@ -36,6 +36,17 @@ class Test(unittest.TestCase):
         self.assertFalse(redirect_valid(APEX,"/news",308,h,b"x"*65537))
         self.assertFalse(redirect_valid(APEX,"/news",308,[("Location","https://example.invalid"),h[1]],b""))
 
+    def test_redirect_body_and_encoding(self):
+        h=[("Location","https://"+APEX+"/news"),("Cache-Control","no-store")]
+        for body in (b"x", b"<html>unexpected</html>", b"x"*65536):
+            self.assertFalse(redirect_valid(APEX,"/news",308,h,body))
+            self.assertEqual(validate(WWW,"/news",308,h,body,D),["redirect"])
+        for encoding in (["gzip"], ["identity", "identity"], ["identity", "gzip"]):
+            headers=h+[("Content-Encoding",value) for value in encoding]
+            self.assertFalse(redirect_valid(APEX,"/news",308,headers,b""))
+            self.assertEqual(validate(WWW,"/news",308,headers,b"",D),["redirect"])
+        self.assertTrue(redirect_valid(APEX,"/news",308,h+[("Content-Encoding","identity")],b""))
+
     def test_cache_conflicts(self):
         for value in ("public, no-store","no-store, max-age=60","private",""):
             headers=[(k,value if k.lower()=="cache-control" else v) for k,v in H]
