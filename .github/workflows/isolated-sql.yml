@@ -8,6 +8,7 @@ on:
       - 'migration/enteledata/tests/**'
       - 'supabase/review/2026-12-07/membership_review/**'
       - 'scripts/aws_source_preflight.py'
+      - 'scripts/test_aws_source_preflight.py'
       - 'scripts/check-migration-sql*.mjs'
       - '.github/workflows/isolated-sql.yml'
   pull_request:
@@ -69,6 +70,8 @@ jobs:
       - name: Verify exact pristine checkout
         id: source_gate
         run: python3 scripts/aws_source_preflight.py --root "$GITHUB_WORKSPACE" --revision "$GITHUB_SHA"
+      - name: Run isolated source-gate regression tests
+        run: python3 -B scripts/test_aws_source_preflight.py
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: '22'
