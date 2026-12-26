@@ -7,10 +7,17 @@ function validCount(value:unknown):number|null{
 export function normalizeProviderUsage(usage:unknown):TokenUsage{
  if(!usage||typeof usage!=="object"||Array.isArray(usage))return {input:null,output:null,total:null};
  const u=usage as Record<string,unknown>;
- const input=validCount(u.prompt_tokens??u.input_tokens),output=validCount(u.completion_tokens??u.output_tokens);
- const total=validCount(u.total_tokens);
- // Missing, inconsistent or untrusted usage is not a zero-token receipt.
- if(total===null||total<(input??0)+(output??0))return {input,output,total:null};
+ const aliases=(first:string,second:string)=>{
+  const values=[u[first],u[second]].filter(v=>v!==undefined&&v!==null);
+  const counts=values.map(validCount);
+  const invalid=counts.some(n=>n===null)||new Set(counts).size>1;
+  return {value:invalid?null:counts[0]??null,invalid};
+ };
+ const prompt=aliases("prompt_tokens","input_tokens"),completion=aliases("completion_tokens","output_tokens");
+ const input=prompt.value,output=completion.value,total=validCount(u.total_tokens);
+ // Zero or contradictory receipts must not refund the conservative reservation.
+ const sum=(input??0)+(output??0);
+ if(prompt.invalid||completion.invalid||total===null||total===0||!Number.isSafeInteger(sum)||total<sum)return {input,output,total:null};
  return {input,output,total};
 }
 export function requestOutputLimit(value:unknown):number{

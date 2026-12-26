@@ -1,6 +1,7 @@
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { checkEvidenceFromEnvironment } from './edge-cutover-evidence.mjs';
 
 const validSlug = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const validHash = /^[a-f0-9]{64}$/;
@@ -48,6 +49,13 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
     const snapshot = JSON.parse(readFileSync(resolve(root, 'migration/enteledata/edge-inventory.json'), 'utf8'));
     const result = assessInventory(snapshot, root);
     console.log(JSON.stringify(result, null, 2));
-    if (result.errors.length || (!process.argv.includes('--inventory-only') && result.blockers.length)) process.exitCode = 1;
+    const inventoryOnly = process.argv.includes('--inventory-only');
+    if (process.argv.slice(2).some(arg => arg !== '--inventory-only')) throw new Error('Unknown inventory option');
+    if (result.errors.length || (!inventoryOnly && result.blockers.length)) process.exitCode = 1;
+    if (!inventoryOnly) {
+      const evidence = checkEvidenceFromEnvironment(root);
+      console.log(JSON.stringify({signedEvidence:evidence}, null, 2));
+      if (!evidence.ok) process.exitCode = 1;
+    }
   } catch (error) { console.error(error instanceof Error ? error.message : 'Inventory check failed'); process.exitCode = 1; }
 }

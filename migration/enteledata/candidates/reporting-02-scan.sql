@@ -1,7 +1,7 @@
 -- Requires reporting-01-schema.sql. Isolated migration rehearsal only.
 BEGIN;
 CREATE FUNCTION public.bp_reporting_snapshot(p_story uuid,p_history boolean)
-RETURNS jsonb LANGUAGE sql STABLE SECURITY INVOKER SET search_path=pg_catalog,public SET timezone='UTC' AS $
+RETURNS jsonb LANGUAGE sql STABLE SECURITY INVOKER SET search_path=pg_catalog,public SET timezone='UTC' AS $$
  SELECT jsonb_build_object('story',jsonb_build_object('id',s.id,'title',s.title,'summary',s.summary,
  'verification_state',s.verification_state,'publication_state',s.publication_state,
  'verified_at',s.verified_at,'verified_by',s.verified_by,'canonical_source_url',s.canonical_source_url,'corrected_at',s.corrected_at),

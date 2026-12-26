@@ -1,0 +1,72 @@
+{
+  "observed_at": "2026-12-07T12:33:56.338004+03:00",
+  "base_commit": "eb85642dec105b36e53ff8ad3403aca3a5b5f2a3",
+  "base_branch": "work/aws-migration-full-edition",
+  "node_version": "v24.22.3",
+  "executed": {
+    "combined_tests": {
+      "returncode": 0,
+      "tests": 82,
+      "pass": 82,
+      "fail": 0,
+      "skipped": 0
+    },
+    "lockfile": {
+      "returncode": 0,
+      "result": {
+        "ok": true,
+        "errors": [],
+        "packageCount": 505
+      }
+    },
+    "migration_audit": {
+      "returncode": 1,
+      "counts": {
+        "migrations": 215,
+        "unique_version_prefixes": 184,
+        "duplicate_version_prefixes": 24,
+        "files_with_duplicate_version": 55,
+        "blockers": 26,
+        "warnings": 3
+      },
+      "status": "BLOCKED",
+      "database_validation": {
+        "status": "NOT_PERFORMED",
+        "note": "Passing this audit is not evidence that migrations replay, are deployed, or preserve application behavior."
+      }
+    }
+  },
+  "baseline_handler_tests": {
+    "tests": 41,
+    "pass": 17,
+    "fail": 24,
+    "note": "same regression suite executed against original reviewed source; failures expected"
+  },
+  "runner_cli_guards": {
+    "passed": 8,
+    "database_connected": false
+  },
+  "database_tests": {
+    "membership_prepared": 42,
+    "phase9_prepared": 25,
+    "executed": 0
+  },
+  "not_verified": [
+    "Full application typecheck/build",
+    "PostgreSQL behavior and concurrency",
+    "PostgREST relationship discovery",
+    "Signed-in browser workflows",
+    "Production deployment"
+  ],
+  "tested_source_sha256": {
+    "src/app/api/account/deletion/route.ts": "153cc01d6d495b6de4c42200c369599271e09a3ce4f188e361d9c2d152126499",
+    "src/app/api/social/interactions/route.ts": "9fc464802b75b09d082201a5c9b9c5e2fa599ba151b341e7ff9ef632dfa138bf",
+    "src/app/api/social/messages/route.ts": "0928cfb888111150ed8f8c8c49fc09f5af4d4343dbc39e91fcac05c25e349a4b",
+    "scripts/audit-migration-inventory.mjs": "2621e6f15775df5f6fba2edbe595c0d26722a02bc9291d7ba6ed65dae96f3230",
+    "tests/audit-migration-inventory.test.mjs": "53bc022055795fd25a09e2a9adddf47819d8a197cb88ac0ad54f181aa13130af",
+    "scripts/security-tests/deletion-route.test.mjs": "27da9ed88a7d4b786106a2441d8d96eeb2e0ad5ef98b6c93269231c2d50d3783",
+    "scripts/security-tests/interactions-route.test.mjs": "f96f557caa8de7f96d2039f641595409e7f5331c67afcaa2d0a3f51e23a01519",
+    "scripts/security-tests/messages-route.test.mjs": "a7e9182f334226684863c184e139936236adfdeaeba426d42f16833f6263fec5",
+    "scripts/security-tests/route-harness.mjs": "87ca0f7c48df641b23712b9c089520439985b83f0948c66390c41f8130df70df"
+  }
+}

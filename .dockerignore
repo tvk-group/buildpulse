@@ -1,6 +1,13 @@
-.git
-node_modules
-.next
-.env*
-coverage
-*.log
+# Exclude local metadata, dependencies and build output at every depth.
+**/.git
+**/node_modules
+**/.next
+**/coverage
+**/*.log
+# Never transmit local environment files or credential-store configuration.
+**/.env*
+**/.npmrc
+**/.netrc
+**/.aws
+**/.ssh
+**/.docker

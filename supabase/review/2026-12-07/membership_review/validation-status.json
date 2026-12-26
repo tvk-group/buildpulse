@@ -1,0 +1,189 @@
+{
+  "status": "UNEXECUTED",
+  "runtime_cases": 42,
+  "runtime_passes": 0,
+  "static_checks": {
+    "python_ast_parse": "PASS",
+    "python_bytecode_compile": "PASS",
+    "sql_grammar_parse": "NOT_RUN",
+    "postgres_behavior": "NOT_RUN",
+    "draft_grant_targets": "PASS (exactly four functions; no schema/table grants)",
+    "draft_body_fingerprint_consistency": "PASS",
+    "regression_case_count_and_uniqueness": "PASS (42)",
+    "archive_git_blob_hashes": "PASS (12/12 exact bytes match candidate tree)",
+    "reviewed_source_fingerprint_consistency": "PASS (7/7 after exact byte correction)",
+    "fixture_runner_safety_guards": "IMPLEMENTED; PostgreSQL checks remain UNEXECUTED",
+    "runner_cli_rejection_tests": "PASS (8/8; no database connection)"
+  },
+  "reason": "No PostgreSQL runtime available. Production project INACTIVE and operational hold preserved.",
+  "cases": [
+    {
+      "name": "baseline invoker wrapper calls private definer",
+      "status": "UNEXECUTED"
+    },
+    {
+      "name": "baseline membership RLS returns only own conversations",
+      "status": "UNEXECUTED"
+    },
+    {
+      "name": "baseline 2D array creates direct conversation with two peers (defect)",
+      "status": "UNEXECUTED"
+    },
+    {
+      "name": "revoked helper breaks create wrapper with 42501",
+      "status": "UNEXECUTED"
+    },
+    {
+      "name": "revoked helper breaks add-member wrapper with 42501",
+      "status": "UNEXECUTED"
+    },
+    {
+      "name": "revoked helper breaks ciphertext RLS with 42501",
+      "status": "UNEXECUTED"
+    },
+    {
+      "name": "revoked helper breaks session inventory wrapper with 42501",
+      "status": "UNEXECUTED"
+    },
+    {
+      "name": "repaired create wrapper succeeds",
+      "status": "UNEXECUTED"
+    },
+    {
+      "name": "null handle list means empty group",
+      "status": "UNEXECUTED"
+    },
+    {
+      "name": "public wrappers remain invoker",
+      "status": "UNEXECUTED"
+    },
+    {
+      "name": "direct conversation insert remains denied",
+      "status": "UNEXECUTED"
+    },
+    {
+      "name": "direct membership insert remains denied",
+      "status": "UNEXECUTED"
+    },
+    {
+      "name": "owner can invite a member",
+      "status": "UNEXECUTED"
+    },
+    {
+      "name": "owner can invite a moderator",
+      "status": "UNEXECUTED"
+    },
+    {
+      "name": "moderator can invite a member",
+      "status": "UNEXECUTED"
+    },
+    {
+      "name": "moderator cannot invite a moderator",
+      "status": "UNEXECUTED"
+    },
+    {
+      "name": "member cannot invite through wrapper",
+      "status": "UNEXECUTED"
+    },
+    {
+      "name": "nonmember cannot call private helper to invite",
+      "status": "UNEXECUTED"
+    },
+    {
+      "name": "private helper rejects actorless JWT",
+      "status": "UNEXECUTED"
+    },
+    {
+      "name": "owner role cannot be inserted through private helper",
+      "status": "UNEXECUTED"
+    },
+    {
+      "name": "direct conversation cannot gain members through helper",
+      "status": "UNEXECUTED"
+    },
+    {
+      "name": "existing owner cannot be downgraded by conflict",
+      "status": "UNEXECUTED"
+    },
+    {
+      "name": "anonymous cannot invoke public wrapper",
+      "status": "UNEXECUTED"
+    },
+    {
+      "name": "anonymous cannot invoke private helper",
+      "status": "UNEXECUTED"
+    },
+    {
+      "name": "owner sees two own conversations",
+      "status": "UNEXECUTED"
+    },
+    {
+      "name": "unrelated user sees no conversations",
+      "status": "UNEXECUTED"
+    },
+    {
+      "name": "membership lookup reveals only caller role",
+      "status": "UNEXECUTED"
+    },
+    {
+      "name": "member sees own group ciphertext only",
+      "status": "UNEXECUTED"
+    },
+    {
+      "name": "unrelated user sees no ciphertext",
+      "status": "UNEXECUTED"
+    },
+    {
+      "name": "session wrapper returns actor own session only",
+      "status": "UNEXECUTED"
+    },
+    {
+      "name": "direct session helper returns actor own session only",
+      "status": "UNEXECUTED"
+    },
+    {
+      "name": "actorless session helper returns no sessions",
+      "status": "UNEXECUTED"
+    },
+    {
+      "name": "multidimensional direct handles rejected",
+      "status": "UNEXECUTED"
+    },
+    {
+      "name": "more than 50 handles rejected",
+      "status": "UNEXECUTED"
+    },
+    {
+      "name": "direct requires exactly one peer",
+      "status": "UNEXECUTED"
+    },
+    {
+      "name": "null kind rejected explicitly",
+      "status": "UNEXECUTED"
+    },
+    {
+      "name": "direct recipient nobody respected",
+      "status": "UNEXECUTED"
+    },
+    {
+      "name": "direct recipient followers respected",
+      "status": "UNEXECUTED"
+    },
+    {
+      "name": "nonmember cannot insert ciphertext",
+      "status": "UNEXECUTED"
+    },
+    {
+      "name": "member cannot impersonate sender",
+      "status": "UNEXECUTED"
+    },
+    {
+      "name": "member can insert own ciphertext",
+      "status": "UNEXECUTED"
+    },
+    {
+      "name": "repair replay remains operational",
+      "status": "UNEXECUTED"
+    }
+  ]
+}

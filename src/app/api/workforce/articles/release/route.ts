@@ -1,3 +1,4 @@
+import {readWorkforceJson} from "@/lib/buildpulse/workforce-json-policy";
 import {validateEditorialReview} from "@/lib/buildpulse/editorial-review-policy";
 import {NextRequest,NextResponse} from "next/server";
 import {requireBuildPulseWorkforce} from "@/lib/buildpulse/workforce-auth";
@@ -19,7 +20,8 @@ export async function GET(req:NextRequest){
 }
 export async function POST(req:NextRequest){
  const auth=await requireBuildPulseWorkforce(roles);if(!auth.ok)return reply({ok:false,error:auth.reason},403);
- const body=validateEditorialReview(await req.json().catch(()=>null),"article");if(!body)return reply({ok:false,error:"invalid_request"},400);
+ const parsed=await readWorkforceJson(req);if(!parsed.ok)return reply({ok:false,error:parsed.error},parsed.status);
+ const body=validateEditorialReview(parsed.value,"article");if(!body)return reply({ok:false,error:"invalid_request"},400);
  const db=createAdminClient();if(!db)return reply({ok:false,error:"database_unavailable"},503);
  try{return reply({ok:true,...await publishReviewedOriginalArticle(db,body.id,body.revision,auth.userId,body.notes)})}
  catch{return reply({ok:false,error:"publication_not_confirmed"},409)}

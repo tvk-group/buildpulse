@@ -1,0 +1,78 @@
+{
+  "date": "2026-12-07",
+  "status": "prepared_unexecuted",
+  "python_syntax": "pass",
+  "database_tests_executed": 0,
+  "prepared_test_count": 25,
+  "test_names": [
+    "test_deletion_insert_stamps_full_seven_day_window",
+    "test_deletion_cancel_preserves_original_window_and_clears_forged_completion",
+    "test_deletion_cancel_restart_resets_cooling_period",
+    "test_deletion_failed_restart_allowed",
+    "test_deletion_identity_and_forbidden_status_rejected",
+    "test_deletion_other_user_insert_denied",
+    "test_deletion_other_user_hidden_and_unchanged",
+    "test_deletion_processing_and_completed_update_zero_rows",
+    "test_deletion_trusted_worker_state_transition_remains_possible",
+    "test_message_payload_boundaries",
+    "test_message_sender_spoof_denied",
+    "test_message_created_at_is_server_received_time",
+    "test_message_thirtieth_allowed_thirty_first_denied",
+    "test_message_bulk_insert_respects_limit_and_rolls_back_whole_statement",
+    "test_message_count_ignores_aged_rows",
+    "test_message_read_committed_sees_concurrent_commit_after_snapshot",
+    "test_message_original_repeatable_read_reproduces_limit_bypass",
+    "test_message_proposed_guard_rejects_repeatable_read",
+    "test_message_proposed_guard_preserves_read_committed",
+    "test_message_proposed_guard_preserves_trusted_worker_path",
+    "test_message_concurrent_read_committed_waiter_is_rejected",
+    "test_enm_own_same_round_and_optional_application_allowed",
+    "test_enm_other_owner_application_and_wrong_round_rejected",
+    "test_enm_confirmed_or_allocated_purchase_rejected",
+    "test_enm_nonexistent_application_rejected_by_policy"
+  ],
+  "live_catalog_reads": {
+    "BuildPulse": "Database is possibly not accessible at the moment",
+    "ENM": "Database is possibly not accessible at the moment"
+  },
+  "source_refs": {
+    "buildpulse_pr38_head": "e9be1bf01604d69b86d71a27844a34221acbd1a9",
+    "enm_pr33_merge": "77c1ff2fc432a4a2b9b2e216d67cdfb11063f25e",
+    "buildpulse_main_commit": "bbd3bb2b2e0c42e36764ea1846f281bb831213d7"
+  },
+  "sha256": {
+    "README.md": "04d2bd518a897a25b236219fcc3aa5e8d1fbbd3fc05ad77e865ec0d4a867898c",
+    "test_phase9.py": "a294007be05e0b4b741026d16764aa64f0063d31d7fd3c3c687632e311c77063",
+    "proposed/message_repeatable_read_guard.sql": "6484dcc88b3b5b5abe2304ea6d370a3e09fee821bc7032f48cf56efdaf76809d",
+    "source/enm_purchase_application_owner.sql": "9df68d08dcc141b447950be524ec8c8f05ec742b99482efb695f50ab7adf5036",
+    "source/supabase/migrations/137_fix_account_deletion_status_constraints.sql": "036ee8056216952bfa22267312ecf52e6102c9f549f01bb92102a267883334da",
+    "source/supabase/migrations/20261027175500_message_ingestion_admission_limits.sql": "c6bc14148ea4c3d8a5265c615fd04d66aa33e274a821c49af4f5fc0c01d3869e",
+    "source/supabase/migrations/130_account_deletion_requests.sql": "7f8077391c3bb341a91ff0355abe2bf360f1e2c910d0cc3d45f3a23cfa282942",
+    "source/supabase/migrations/092_buildpulse_crypto_agility.sql": "da3ba7972a898a2a2cc5c613a3c17ee868d0192e0f5b6e3da461acc4053a48b8",
+    "source/supabase/migrations/090_buildpulse_social_core.sql": "b7d72326978e87e63f077e9111a7ab1d652d50065f573ddbaa8f946b30cf99d7",
+    "source/supabase/migrations/20261027170300_enforce_deletion_cooling_off.sql": "b8c2134e47c328df7a8cb2936a60bb53ac91efe8ecc7d490b60004aadbf77591"
+  },
+  "safety_review": {
+    "explicit_fixture_reset_consent": true,
+    "preconnect_local_host_database_validation": true,
+    "server_identity_recheck": true,
+    "browser_role_flags_checked_before_schema_reset": true,
+    "active_rls_checked_each_browser_transaction": true,
+    "worker_executed": false,
+    "database_tests_executed": 0,
+    "inherited_fixture_owner_rejected": true
+  },
+  "source_git_blob_ids": {
+    "supabase/migrations/090_buildpulse_social_core.sql": "50d346f8b0748b981a8f4f1a86fdb4f1e612fb54",
+    "supabase/migrations/092_buildpulse_crypto_agility.sql": "f17fe4c1845f49e4d9f720beeb8127e7317922d4",
+    "supabase/migrations/130_account_deletion_requests.sql": "98f6b58499effcce20bfa20576330da0a6cce825",
+    "supabase/migrations/137_fix_account_deletion_status_constraints.sql": "27f84e3aebec31a15e98a80e2c4d76eb8bf47b33",
+    "src/app/api/account/deletion/route.ts": "13969f349efed5150df57775997e276eaea15474",
+    "src/app/api/social/messages/route.ts": "c851d4e3014e8a360b0aa066e496d989e2d8e026",
+    "supabase/migrations/20261027175500_message_ingestion_admission_limits.sql": "a5637cf2f14a0aff65f7a7c978601a91fa7f9b54",
+    "supabase/migrations/20261027170300_enforce_deletion_cooling_off.sql": "710284599ed32b587efa68d53e8de20a63ba9e7f",
+    "enm_purchase_application_owner.sql": "a9a2ce2bc0db50e8b18155344390c6ad1aaccfba"
+  },
+  "source_bytes_verified_against_git_blob_ids": true,
+  "worker_source_review_only": "source/supabase/migrations/137_fix_account_deletion_status_constraints.sql; excluded from fixture load list; never executed"
+}

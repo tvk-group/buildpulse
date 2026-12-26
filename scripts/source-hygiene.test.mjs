@@ -1,0 +1,26 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {mkdtempSync,mkdirSync,writeFileSync,symlinkSync,rmSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {syntaxFindings,inspectSourceTree} from './test-buildpulse-source-hygiene.mjs';
+const good=(s,file='fixture.ts')=>assert.deepEqual(syntaxFindings(s,file),[]);
+const bad=s=>assert.ok(syntaxFindings(s,'fixture.ts').length>0);
+test('escaped newline inside a string is not an artifact',()=>good(String.raw`const evidence = "\nOfficial: source";`));
+test('literal backslash-n inside string is not syntax error',()=>good(String.raw`const escaped = "\\nconst value";`));
+test('escaped newline outside a string is invalid',()=>bad(String.raw`const x=1;\nexport const y=2;`));
+test('comment containing escaped code is legal',()=>good(String.raw`// \nexport const x=1;`));
+test('regex containing escaped newline is legal',()=>good(String.raw`const re=/\nreturn/;`));
+test('template literal containing escaped code is legal',()=>good('const t=`\\nconst x=1;`;'));
+test('ordinary multi-line TypeScript accepted',()=>good('export type A={x:number};\nexport const a:A={x:1};'));
+test('TSX parses JSX instead of angle-bracket assertions',()=>good('export const C=()=> <div>hello</div>;','fixture.tsx'));
+test('invalid JSX rejected',()=>assert.ok(syntaxFindings('const C=()=> <div>','fixture.tsx').length));
+test('unterminated string rejected',()=>bad('const x="bad'));
+test('missing token rejected',()=>bad('const x = ;'));
+test('diagnostics include positions and code, not source text',()=>{const result=syntaxFindings('const x=1;\nconst secret = ;','fixture.ts');assert.equal(result[0].line,2);assert.ok(result[0].column>0);assert.equal(typeof result[0].code,'number');assert.equal(JSON.stringify(result).includes('secret'),false)});
+function fixture(t){const root=mkdtempSync(join(tmpdir(),'bp-src-'));t.after(()=>rmSync(root,{recursive:true,force:true}));return root;}
+test('recursive TS/TSX inventory ignores non-source files',t=>{const root=fixture(t);mkdirSync(join(root,'nested'));writeFileSync(join(root,'a.ts'),'export const a=1;');writeFileSync(join(root,'nested/b.tsx'),'export const B=()=> <span/>;');writeFileSync(join(root,'a.txt'),'invalid');assert.deepEqual(inspectSourceTree(root),{ok:true,files:2,findings:[]})});
+test('source tree with real syntax failure is blocked',t=>{const root=fixture(t);writeFileSync(join(root,'bad.ts'),'const a = ;');const r=inspectSourceTree(root);assert.equal(r.ok,false);assert.equal(r.findings[0].file,'bad.ts')});
+test('empty source tree fails closed',t=>assert.equal(inspectSourceTree(fixture(t)).ok,false));
+test('source symbolic links rejected',t=>{const root=fixture(t);writeFileSync(join(root,'a.ts'),'const a=1;');symlinkSync(join(root,'a.ts'),join(root,'b.ts'));const r=inspectSourceTree(root);assert.equal(r.ok,false);assert.equal(r.findings[0].code,'symbolic_link')});
+test('root symbolic link rejected',t=>{const root=fixture(t);mkdirSync(join(root,'real'));symlinkSync(join(root,'real'),join(root,'link'));assert.throws(()=>inspectSourceTree(join(root,'link')))});

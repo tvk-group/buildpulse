@@ -1,3 +1,4 @@
+import {BodyReadError,readBoundedUtf8} from "./bounded-body-policy";
 export type PublicChatMessage={role:"user"|"assistant";content:string};
 export const PUBLIC_CHAT_LIMITS={maxHistoryMessages:16,maxInputCharacters:12000,maxHistoryBytes:48000,maxRequestBytes:65536,maxOutputTokens:2048} as const;
 type ChatLearning={enabled:true;visitorId:string;locale:string;voiceLocale:string;accent:string};
@@ -36,17 +37,15 @@ export async function readPublicChatRequest(req:Request){
  if(length!==null&&(!/^\d+$/.test(length)||Number(length)>PUBLIC_CHAT_LIMITS.maxRequestBytes))throw new ChatRequestError("request_too_large",413);
  if(!/^application\/json(?:\s*;|$)/i.test(req.headers.get("content-type")??""))throw new ChatRequestError("unsupported_media_type",415);
  if(!req.body)throw new ChatRequestError("invalid_json",400);
- const reader=req.body.getReader(),decoder=new TextDecoder("utf-8",{fatal:true});
- let bytes=0,text="";
- try{
-  while(true){const chunk=await reader.read();if(chunk.done)break;
-   bytes+=chunk.value.byteLength;
-   if(bytes>PUBLIC_CHAT_LIMITS.maxRequestBytes){await reader.cancel().catch(()=>{});throw new ChatRequestError("request_too_large",413)}
-   text+=decoder.decode(chunk.value,{stream:true});
+ try{return parsePublicChatRequest(JSON.parse(await readBoundedUtf8(req.body,PUBLIC_CHAT_LIMITS.maxRequestBytes,10000,req.signal)));}
+ catch(e){
+  if(e instanceof ChatRequestError)throw e;
+  if(e instanceof BodyReadError){
+   if(e.code==="body_too_large")throw new ChatRequestError("request_too_large",413);
+   if(e.code==="body_timeout"||e.code==="body_aborted")throw new ChatRequestError("request_timeout",408);
   }
-  text+=decoder.decode();return parsePublicChatRequest(JSON.parse(text));
- }catch(e){if(e instanceof ChatRequestError)throw e;throw new ChatRequestError("invalid_json",400)}
- finally{reader.releaseLock()}
+  throw new ChatRequestError("invalid_json",400);
+ }
 }
 
 export function fitPublicChatHistory(value:unknown,latest:string):PublicChatMessage[]{

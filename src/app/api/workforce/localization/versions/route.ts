@@ -1,3 +1,4 @@
+import {readWorkforceJson} from "@/lib/buildpulse/workforce-json-policy";
 import {publishedArticleInput} from "@/lib/buildpulse/full-article-localization";
 import {validateEditorialReview} from "@/lib/buildpulse/editorial-review-policy";
 import {NextRequest,NextResponse} from "next/server";
@@ -27,7 +28,8 @@ export async function GET(req:NextRequest){
 export async function POST(req:NextRequest){
  const auth=await requireBuildPulseWorkforce(roles);if(!auth.ok)return reply({ok:false,error:auth.reason},403);
  if(process.env.BUILDPULSE_VERSIONED_TRANSLATION_QUEUE!=="1")return reply({ok:false,error:"queue_not_enabled"},503);
- const b=validateEditorialReview(await req.json().catch(()=>null),"translation");if(!b)return reply({ok:false,error:"invalid_request"},400);
+ const parsed=await readWorkforceJson(req);if(!parsed.ok)return reply({ok:false,error:parsed.error},parsed.status);
+ const b=validateEditorialReview(parsed.value,"translation");if(!b)return reply({ok:false,error:"invalid_request"},400);
  const db=createAdminClient();if(!db)return reply({ok:false,error:"database_unavailable"},503);
  const version=await db.from("buildpulse_full_translation_versions").select("article_revision,release_state").eq("job_id",b.id).maybeSingle();
  if(version.error)return reply({ok:false,error:"version_lookup_failed"},503);

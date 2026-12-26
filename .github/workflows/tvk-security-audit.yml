@@ -12,6 +12,8 @@ on:
       - "**/Cargo.lock"
       - "**/go.sum"
       - ".github/workflows/tvk-security-audit.yml"
+      - "scripts/audit-production-dependencies*.mjs"
+      - "scripts/check-lockfile*.mjs"
 
 permissions:
   contents: read
@@ -40,28 +42,24 @@ jobs:
           persist-credentials: false
           submodules: false
           lfs: false
+      - name: Set up Node
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Validate root lockfile
+        run: node scripts/check-lockfile.mjs
+      - name: Test dependency audit controls
+        run: node --test scripts/audit-production-dependencies.test.mjs scripts/check-lockfile.test.mjs
       - name: Audit production npm dependencies without installation
+        run: node scripts/audit-production-dependencies.mjs
+      - name: Identify additional language audit requirements
+        if: ${{ !cancelled() }}
         shell: bash
         run: |
           set -euo pipefail
-          failures=0
-          found=0
-          while IFS= read -r -d '' lockfile; do
-            found=1
-            dir="$(dirname "$lockfile")"
-            echo "::group::npm audit: $dir"
-            if ! (cd "$dir" && npm audit --audit-level=high --omit=dev --ignore-scripts); then
-              failures=1
-            fi
-            echo "::endgroup::"
-          done < <(find . -type f -name package-lock.json -not -path '*/node_modules/*' -not -path '*/.git/*' -print0)
-          if [ "$found" -eq 0 ]; then
-            echo "::notice::No npm lockfile found; npm audit not applicable."
-          fi
           if find . -type f -name Cargo.lock -not -path '*/.git/*' -print -quit | grep -q .; then
             echo "::notice::Rust detected; cargo-audit requires a separate least-privilege, reviewed job."
           fi
           if find . -type f -name go.sum -not -path '*/.git/*' -print -quit | grep -q .; then
             echo "::notice::Go detected; govulncheck requires a separate least-privilege, reviewed job."
           fi
-          exit "$failures"

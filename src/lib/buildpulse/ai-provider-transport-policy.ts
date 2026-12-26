@@ -1,3 +1,4 @@
+import {BodyReadError,readBoundedUtf8} from "./bounded-body-policy";
 export type AiProviderName="local"|"nvidia"|"openai";
 export type ProviderConnection={base:string;key?:string;model:string};
 function localHostAllowed(host:string,approvedHosts:string|undefined){
@@ -25,28 +26,28 @@ export function validateProviderConnection(provider:AiProviderName,connection:{b
  return {base:url.origin+url.pathname.replace(/\/+$/,""),key:connection.key?.trim()||undefined,model:connection.model.trim()};
 }
 export const MAX_AI_RESPONSE_BYTES=2_000_000;
-export async function boundedProviderJson(response:Response,limit=MAX_AI_RESPONSE_BYTES):Promise<unknown>{
+export async function boundedProviderJson(response:Response,limit=MAX_AI_RESPONSE_BYTES,signal?:AbortSignal):Promise<unknown>{
  const advertised=response.headers.get("content-length");
  if(advertised!==null&&(!/^\d+$/.test(advertised)||Number(advertised)>limit))throw Error("provider_response_too_large");
  if(!response.body)throw Error("provider_empty_response");
- const reader=response.body.getReader();const decoder=new TextDecoder("utf-8",{fatal:true});
- let total=0,text="";
- try{
-  while(true){
-   const {done,value}=await reader.read();if(done)break;
-   total+=value.byteLength;
-   if(total>limit){await reader.cancel().catch(()=>{});throw Error("provider_response_too_large")}
-   text+=decoder.decode(value,{stream:true});
+ try{return JSON.parse(await readBoundedUtf8(response.body,limit,30000,signal));}
+ catch(error){
+  if(error instanceof BodyReadError){
+   if(error.code==="body_too_large")throw Error("provider_response_too_large");
+   if(error.code==="body_timeout"||error.code==="body_aborted")throw Error("provider_response_timeout");
   }
-  text+=decoder.decode();return JSON.parse(text);
- }finally{reader.releaseLock()}
+  throw error;
+ }
 }
 export function parseProviderAnswer(value:unknown):{text:string;usage?:Record<string,unknown>}{
  if(!value||typeof value!=="object"||Array.isArray(value))throw Error("provider_response_invalid");
  const v=value as Record<string,unknown>;
  if(!Array.isArray(v.choices)||!v.choices.length)throw Error("provider_response_invalid");
  const choice=v.choices[0];
- if(!choice||typeof choice!=="object"||choice.finish_reason==="length"||choice.finish_reason==="content_filter")throw Error("provider_output_incomplete");
+ if(!choice||typeof choice!=="object"||Array.isArray(choice))throw Error("provider_response_invalid");
+ // Missing finish reasons remain compatible with legacy providers, but explicit
+ // non-stop outcomes and tool requests are not a completed text response.
+ if((choice.finish_reason!=null&&choice.finish_reason!=="stop")||choice.message?.tool_calls!=null||choice.message?.function_call!=null)throw Error("provider_output_incomplete");
  const text=choice.message?.content;
  if(typeof text!=="string"||!text.trim())throw Error("provider_empty_response");
  return {text,usage:v.usage&&typeof v.usage==="object"&&!Array.isArray(v.usage)?v.usage as Record<string,unknown>:undefined};

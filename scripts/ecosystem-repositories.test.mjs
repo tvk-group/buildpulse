@@ -1,0 +1,15 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {repositoryContext,TVK_PUBLIC_REPOSITORIES} from '../src/lib/buildpulse/ecosystem-repositories.ts';
+const matches=s=>s.split('\n').filter(x=>x.startsWith('- tvk-group/'));
+test('blank and punctuation queries do not load registry',()=>{for(const q of ['', ' ', '!!!','?', '你好'])assert.equal(repositoryContext(q),'')});
+test('short generic input does not load registry',()=>{for(const q of ['a','AI','all','app'])assert.equal(repositoryContext(q),'')});
+test('unrelated broad words do not load registry',()=>{for(const q of ['explain all English vowels','list all products in a grocery store','how do software repositories work','everything about calculus'])assert.equal(repositoryContext(q),'')});
+test('TVK scoped inventory remains available',()=>assert.equal(matches(repositoryContext('show TVK Group repositories')).length,Math.min(80,TVK_PUBLIC_REPOSITORIES.length)));
+test('explicit short inventory command remains available',()=>assert.equal(matches(repositoryContext('list all repos')).length,Math.min(80,TVK_PUBLIC_REPOSITORIES.length)));
+test('named repository remains available',()=>assert.ok(matches(repositoryContext('tell me about entelewallet-app')).includes('- tvk-group/entelewallet-app')));
+test('named repo case normalization preserved',()=>assert.ok(matches(repositoryContext('TVK-CYBERLAB')).includes('- tvk-group/tvk-cyberlab')));
+test('partial repository search bounded',()=>assert.ok(matches(repositoryContext('entele')).length<=12));
+test('specific project search keeps limited context',()=>assert.ok(matches(repositoryContext('buildpulse')).length<=12));
+test('registry cannot imply deployment',()=>assert.match(repositoryContext('buildpulse'),/do not infer launch status, capabilities, audits, partnerships or production readiness/));
+test('ENTELΞKRON scoped inventory supported',()=>assert.equal(matches(repositoryContext('ENTELΞKRON ecosystem projects')).length,Math.min(80,TVK_PUBLIC_REPOSITORIES.length)));

@@ -2,7 +2,8 @@ FROM node:22-bookworm-slim AS build
 WORKDIR /app
 COPY package.json package-lock.json ./
 COPY scripts/check-lockfile.mjs ./scripts/check-lockfile.mjs
-RUN node scripts/check-lockfile.mjs && npm ci
+ENV NPM_CONFIG_REGISTRY=https://registry.npmjs.org/ NPM_CONFIG_IGNORE_SCRIPTS=true
+RUN node scripts/check-lockfile.mjs && npm ci --ignore-scripts --no-audit --no-fund
 COPY . .
 # Transitional provider only: these arguments must be public, never privileged credentials.
 ARG NEXT_PUBLIC_SUPABASE_URL
